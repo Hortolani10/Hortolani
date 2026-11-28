@@ -1019,7 +1019,7 @@ def test_cofre_pela_media_de_50_dias(cfg):
 
 
 def test_historico_junta_todos_os_bots(monkeypatch, tmp_path):
-    import json as _j, urllib.request
+    import json as _j, urllib.request, urllib.error
     from bot.learn import registrar
     from bot.painel import Painel
     d1, d2 = tmp_path / "a", tmp_path / "b"
@@ -1039,6 +1039,13 @@ def test_historico_junta_todos_os_bots(monkeypatch, tmp_path):
     assert "Histórico de operações".encode() in urllib.request.urlopen(base + "/historico", timeout=5).read()
     mesa = urllib.request.urlopen(base + "/mesa", timeout=5).read()
     assert "Mesa dos Robôs".encode() in mesa and b"/api/sala" in mesa and b"<script src" not in mesa
+    assert b'import * as THREE from "three"' in mesa and b"/static/3d/three.module.min.js" in mesa
+    js = urllib.request.urlopen(base + "/static/3d/OrbitControls.js", timeout=5)
+    assert js.headers["Content-Type"].startswith("application/javascript") and b"OrbitControls" in js.read()
+    try:
+        urllib.request.urlopen(base + "/static/3d/../painel.py", timeout=5); assert False
+    except urllib.error.HTTPError as e:
+        assert e.code == 404
     sala = _j.loads(urllib.request.urlopen(base + "/api/sala", timeout=10).read())
     assert [b["id"] for b in sala["bots"]] == ["principal", "aprendiz-4h"]
     s_ap.shutdown(); s_m.shutdown()

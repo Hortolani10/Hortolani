@@ -309,6 +309,8 @@ class Painel:
                     self._send(200, body, "application/json; charset=utf-8")
                 elif u.path == "/static/lw.js":
                     self._send(200, LW_JS.read_bytes(), "application/javascript")
+                elif u.path in TRES_D:                      # Three.js da sala 3D (lista fechada de arquivos)
+                    self._send(200, TRES_D[u.path].read_bytes(), "application/javascript; charset=utf-8")
                 else:
                     self._send(404, b"nao encontrado", "text/plain")
 
@@ -322,6 +324,8 @@ class Painel:
 
 
 LW_JS = Path(__file__).with_name("static") / "lightweight-charts.js"   # TradingView Lightweight Charts (Apache 2.0)
+TRES_D = {f"/static/3d/{n}": Path(__file__).with_name("static") / "3d" / n      # Three.js r160 (MIT)
+          for n in ("three.module.min.js", "RoundedBoxGeometry.js", "CSS2DRenderer.js", "OrbitControls.js")}
 
 
 def from_config(cfg: dict) -> Painel | None:
