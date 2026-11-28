@@ -139,22 +139,26 @@ const STAFF={chefe:{k:"chefe",apelido:"Otto",nome:"Chefe",cor:"#e6e9ef",acc:"gra
  termo:{k:"termo",apelido:"Celso",nome:"Termômetro",cor:"#ff7a59",acc:"termo",fun:"mede o humor do mercado (0 a 100)"},
  tendencia:{k:"tendencia",apelido:"Tito",nome:"Tendência BTC",cor:"#8fd14f",acc:"fone",fun:"vigia o BTC no gráfico diário"},
  cofre:{k:"cofre",apelido:"Dona Moeda",nome:"Cofre",cor:"#e6c34a",acc:"cadeado",fun:"segura BTC/ETH/BNB pela média de 50 dias"}};
-const CORT=["#22c38e","#38c7e8","#a46bff","#ff9f43","#f472b6"];
-const OW=400,OH=232,TOPO=76,CORR=146,AI=37,STAFFY=106,TRADY=184;
-const STAFFX={chefe:64,termo:158,tendencia:252,cofre:346};
+const CORT=["#22c38e","#38c7e8","#a46bff","#ff9f43","#f472b6","#cbd5e1","#2dd4bf"];
+let OW=400;const OH=232,TOPO=76,CORR=146,AI=37,STAFFY=106,TRADY=184;
+let STAFFX={chefe:64,termo:158,tendencia:252,cofre:346};
 const LUG={},PAP={},R={},EST={},CONF=[],ORDEM=[];let DATA=null;
 for(const k in STAFF){LUG[k]=[STAFFX[k],STAFFY];PAP[k]=STAFF[k]}
 /* nomes dos robôs (dados pelo Claude): cada bot ganha um apelido; o cargo continua na plaquinha */
-const APELIDO={principal:"Max","aprendiz-4h":"Lia","aprendiz-rotacao":"Rafa","aprendiz-rompimento":"Bia","aprendiz-2h":"Rafa","aprendiz-1h":"Bia","aprendiz-capitulacao":"Brava"},RESERVA=["Nico","Duda","Teo","Gabi"];
+const APELIDO={principal:"Max","aprendiz-4h":"Lia","aprendiz-rotacao":"Rafa","aprendiz-rompimento":"Bia","aprendiz-2h":"Nico","aprendiz-1h":"Duda","aprendiz-capitulacao":"Brava"},RESERVA=["Nico","Duda","Teo","Gabi"];
 const apelidoBot=(id,i)=>APELIDO[id]||RESERVA[i%RESERVA.length];
 const titulo=k=>{const p=PAP[k]||{};return p.apelido?`${p.apelido} · ${p.nome}`:(p.nome||k)};
 const nomeBot=id=>id==="principal"?"Principal":/capitul/.test(id)?"Capitulação":/rotacao/.test(id)?"Rotação":/rompimento/.test(id)?"Rompimento":String(id).replace("aprendiz-","Aprendiz ");
-function montaTraders(bots){const lista=bots.slice(0,5),n=lista.length,ini=200-(n-1)*38;
+function montaTraders(bots){const lista=bots.slice(0,7),n=lista.length,ESP=n<=5?76:72;
+ OW=n<=5?400:Math.round((n-1)*ESP+110);                       // com mais de 5 bots a sala fica mais larga
+ Object.keys(STAFF).forEach((k,i)=>{STAFFX[k]=Math.round(OW*(0.16+0.235*i));LUG[k]=[STAFFX[k],STAFFY]});
+ cv.width=OW;fundo.width=OW;ctx.imageSmoothingEnabled=false;$("esc").style.minWidth=Math.round(OW*1.9)+"px";
+ const ini=Math.round(OW/2-(n-1)*ESP/2);
  lista.forEach((b,i)=>{const k="t_"+b.id,ap=b.id!=="principal",cap=/capitul/.test(b.id);
   PAP[k]={k,id:b.id,apelido:apelidoBot(b.id,i),nome:nomeBot(b.id),cor:ap?CORT[(i+CORT.length-1)%CORT.length]:"#5b8cff",acc:ap?(cap?"capacete":"capelo"):"estrela",trader:true,
-   fun:b.metodo?`aprendiz de ${b.metodo} no gráfico diário · dinheiro fictício`:ap?(cap?"aprendiz que só compra em pânico (capitulação) · fictício":`aprendiz no gráfico de ${b.tf||"?"} · dinheiro fictício`):"o bot principal · tendência no 4h"};
-  LUG[k]=[ini+i*76,TRADY];ORDEM.push(k)})}
-const AISLES_T=()=>ORDEM.map(k=>LUG[k][0]-AI),AISLES_S=()=>Object.values(STAFFX).map(x=>x-AI).concat([386]);
+   fun:b.metodo?`aprendiz de ${b.metodo} no gráfico diário · dinheiro fictício`:ap?(cap?"aprendiz que só compra em pânico (capitulação) · fictício":`aprendiz no gráfico de ${b.tf||"?"}${/-(1h|2h)$/.test(b.id)?" · observação":""} · dinheiro fictício`):"o bot principal · tendência no 4h"};
+  LUG[k]=[ini+i*ESP,TRADY];ORDEM.push(k)})}
+const AISLES_T=()=>ORDEM.map(k=>LUG[k][0]-AI),AISLES_S=()=>Object.values(STAFFX).map(x=>x-AI).concat([OW-14]);
 
 /* ================= o desenho da sala ================= */
 const cv=$("office"),ctx=cv.getContext("2d");cv.width=OW;cv.height=OH;ctx.imageSmoothingEnabled=false;
@@ -173,16 +177,16 @@ function montaFundo(per){PER=per;semente=7;const f=fundo.getContext("2d"),Q=(x,y
   for(let i=0;i<9;i++){const bw=4+Math.floor(rnd()*6),bh=6+Math.floor(rnd()*16),bx=x+Math.floor(rnd()*(w-bw));Q(bx,y+h-bh,bw,bh,pred);
    for(let j=0;j<4;j++){const on=rnd()>.5,a=Math.floor(rnd()*(bw-2)),b=Math.floor(rnd()*(bh-2));if(on&&per!=="dia")Q(bx+1+a,y+h-bh+1+b,1,1,"#ffd76a")}}
   Q(x+w/2-1,y,2,h,"#8c98ab")};
- janela(94,9,48,30);janela(262,9,48,30);
+ const D=OW-400;janela(94,9,48,30);janela(OW-138,9,48,30);
  Q(10,7,66,36,"#8c98ab");Q(12,9,62,32,"#e9eef4");Q(12,41,62,2,"#6b778a");Q(30,43,26,2,"#6b778a");   // quadro branco (radar)
- Q(152,5,98,40,"#3b4660");Q(154,7,94,36,"#060b14");                                                     // TV
- Q(322,11,16,16,"#cfd8e3");Q(324,13,12,12,"#f5f7fa");Q(329,15,2,5,"#222");Q(329,19,4,2,"#222");       // relógio
- Q(354,28,22,42,"#4b5563");Q(356,32,18,10,"#1f2937");Q(370,34,2,2,"#ff6f6f");Q(358,48,14,2,"#374151");Q(362,54,6,6,"#f4efe1");Q(368,55,2,3,"#f4efe1");
- Q(380,42,13,26,"#9cc9f5");Q(380,42,13,10,"#5ba4e8");Q(382,62,9,6,"#e5e7eb");
+ Q(OW/2-48,5,98,40,"#3b4660");Q(OW/2-46,7,94,36,"#060b14");                                                     // TV
+ Q(322+D,11,16,16,"#cfd8e3");Q(324+D,13,12,12,"#f5f7fa");Q(329+D,15,2,5,"#222");Q(329+D,19,4,2,"#222");       // relógio
+ Q(354+D,28,22,42,"#4b5563");Q(356+D,32,18,10,"#1f2937");Q(370+D,34,2,2,"#ff6f6f");Q(358+D,48,14,2,"#374151");Q(362+D,54,6,6,"#f4efe1");Q(368+D,55,2,3,"#f4efe1");
+ Q(380+D,42,13,26,"#9cc9f5");Q(380+D,42,13,10,"#5ba4e8");Q(382+D,62,9,6,"#e5e7eb");
  const planta=(x,y)=>{Q(x+2,y+12,10,10,"#8a5a3b");Q(x+3,y+11,8,2,"#a06a46");for(let i=0;i<22;i++)Q(x+Math.floor(rnd()*14),y+Math.floor(rnd()*13),2,2,rnd()>.4?"#2f9e6a":"#237a50")};
- planta(1,42);planta(80,42);planta(384,206);
+ planta(1,42);planta(80,42);planta(384+D,206);
  Q(4,214,44,16,"#5b3b8c");Q(4,209,44,7,"#6d4aa3");Q(2,211,4,19,"#4a2f73");Q(46,211,4,19,"#4a2f73");   // sofá
- if(per!=="dia")for(const x of [112,200,288])Q(x,50,3,2,"#ffe9a8")}
+ if(per!=="dia")for(const x of [OW*.28,OW/2,OW*.72])Q(Math.round(x),50,3,2,"#ffe9a8")}
 function roboPx(r,t){const p=PAP[r.k],x=r.x,y=r.y,andando=r.path.length>0,off=(LUG[r.k][0]+LUG[r.k][1])/37;
  const festa=r.festa>t,triste=r.triste>t,bob=festa?Math.round(Math.abs(Math.sin(t*9))*4):andando?Math.floor(t*7)%2:(((t*.8+off)%3)<.25?1:0);
  const ox=x-10,oy=y-19-bob+(triste?1:0),pis=((t+off)%4.5)<.12;
@@ -202,13 +206,13 @@ function mesaPx(k,t){const [x,y]=LUG[k],p=PAP[k],st=EST[k]||"esp",off=st==="off"
  const r=R[k];if(st==="alerta"&&r&&r.sentado&&Math.floor(t*2)%2){Px(x-1,y-33,2,5,"#ff6f6f");Px(x-1,y-27,2,2,"#ff6f6f")}}
 function cadeira(k){const [x,y]=LUG[k];Px(x-11,y-24,22,18,"#334155");Px(x-10,y-23,20,16,"#3f4d66")}
 let TV={nota:null,btc:"",eq:[],rad:[]};
-function telaTV(t){Px(154,7,94,36,"#060b14");
+function telaTV(t){const TX=Math.round(OW/2-46);Px(TX,7,94,36,"#060b14");
  const v=TV.eq;if(v.length>1){const mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1;ctx.strokeStyle=v[v.length-1]>=v[0]?"#2fd39d":"#ff6f6f";ctx.lineWidth=1;ctx.beginPath();
-  v.forEach((y,i)=>{const X=158+i/(v.length-1)*56,Y=27-(y-mn)/r*16;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke()}
+  v.forEach((y,i)=>{const X=TX+4+i/(v.length-1)*56,Y=27-(y-mn)/r*16;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke()}
  const al=TV.btc==="ALTA",bx=TV.btc==="BAIXA",c=al?"#2fd39d":bx?"#ff6f6f":"#f3b54a";
- if(al)for(let i=0;i<6;i++)Px(230-i,11+i,1+i*2,1,c),Px(229,17,3,9,c);else if(bx)for(let i=0;i<6;i++)Px(225+i,20+i,13-i*2,1,c),Px(229,11,3,9,c);else Px(223,18,16,3,c);
- const n=TV.nota??0,cn=n>=60?"#2fd39d":n>=40?"#f3b54a":"#ff6f6f";for(let i=0;i<10;i++)Px(158+i*8.6,34,7,5,i<n/10?cn:"#1b2a40");
- if(Math.floor(t*1.5)%2)Px(243,9,2,2,"#ff6f6f")}
+ if(al)for(let i=0;i<6;i++)Px(TX+76-i,11+i,1+i*2,1,c),Px(TX+75,17,3,9,c);else if(bx)for(let i=0;i<6;i++)Px(TX+71+i,20+i,13-i*2,1,c),Px(TX+75,11,3,9,c);else Px(TX+69,18,16,3,c);
+ const n=TV.nota??0,cn=n>=60?"#2fd39d":n>=40?"#f3b54a":"#ff6f6f";for(let i=0;i<10;i++)Px(TX+4+i*8.6,34,7,5,i<n/10?cn:"#1b2a40");
+ if(Math.floor(t*1.5)%2)Px(TX+89,9,2,2,"#ff6f6f")}
 function quadro(){Px(12,9,62,32,"#e9eef4");const r=TV.rad;if(!r.length)return;const bw=58/r.length;
  r.forEach(([ok,tot,sinal,tend],i)=>{const h=Math.max(1,Math.round(ok/Math.max(1,tot)*24));Px(14+i*bw,39-h,Math.max(1,bw-1),h,sinal?"#16a34a":tend==="ALTA"?"#22c38e":tend==="BAIXA"?"#e5484d":"#d4a017")})}
 let ultimo=performance.now();
@@ -257,7 +261,7 @@ async function reuniao1(msg){const ks=Object.keys(R);await livre(...ks.map(k=>R[
 async function passeio(){while(true){await espera(10000+Math.random()*12000);if(reuniao)continue;
  const ks=Object.keys(R).filter(k=>!R[k].ocup);if(!ks.length)continue;const r=R[um(ks)];r.ocup=true;
  if(horaBR()<6&&Math.random()<.5){await vai(r,18+Math.random()*16,224);r.dorme=true;await fala(r,"💤 Plantão da madrugada… só um cochilo.",3000);await espera(6000);await senta(r);r.ocup=false;continue}
- const ida=Math.random()<.6;await vai(r,ida?364:386,TOPO);
+ const ida=Math.random()<.6;await vai(r,ida?OW-36:OW-14,TOPO);
  await fala(r,ida?um(["☕ Um café antes do próximo candle.","☕ Café! O mercado não para.","☕ Pausa rápida."]):um(["💧 Um gole d'água.","💧 Hidratando os circuitos."]),2600);
  await senta(r);r.ocup=false}}
 
