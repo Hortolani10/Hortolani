@@ -22,3 +22,7 @@ exploracao:
     - reversao_rsi
     - padrao_suporte
     - pullback_livre
+
+# 1h fica com alvo de 2x o risco: no teste de 29/11/2026 (seção 30) o alvo de 3R não ganhou no 1h.
+risk:
+  target_r: 2.0

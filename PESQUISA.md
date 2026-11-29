@@ -731,6 +731,24 @@ candidato a acompanhar, não a adotar. Conclusão: as altas que "passaram" não 
 o que dá lucro nos bots é o FILTRO (tendência, BTC, termômetro) + deixar o ganho correr (stop móvel/trava), não entrar em mais
 velas. Os gráficos do painel agora escrevem o preço exato de cada compra e venda, e mostram a linha da trava de lucro.
 
+## 30. Aprendizes: alvo fixo × "deixar correr" com stop móvel (29/nov/2026)
+
+Ideia do Vitor: em vez do alvo fixo, subir o stop junto e deixar correr (se cair, vende no stop já no lucro). Teste com a
+trava de 2% em todas as variações. Retorno fictício (histórico inteiro / 12 meses / 3 meses):
+
+| Saída | Lia 4h | Nico 2h | Duda 1h |
+|---|---|---|---|
+| Antes: alvo 2R + trava 2% | +69,8% / −15,5% / −25,9% | −90,2% / −75,7% / −30,9% | −91,7% / −79,5% / −41,3% |
+| Trava + stop móvel 3 ATR (ideia do Vitor) | +65,7% / −9,2% / −29,4% | −86,3% / −63,6% / −30,9% | −91,4% / −82,3% / −47,5% |
+| Trava + stop móvel 2 ATR, sem limite de tempo | +47,5% / −19,6% / −23,7% | −87,7% / −77,7% / −27,8% | −91,7% / −86,1% / −45,9% |
+| Trava + stop móvel 1,5 ATR, sem limite | +30,4% / −17,7% / −24,3% | −91,4% / −81,7% / −31,8% | −91,6% / −85,8% / −60,3% |
+| **Alvo 3R + trava 2% (ADOTADO no 4h e 2h)** | **+79,3% / −9,9% / −26,1%** | **−82,5% / −72,7% / −28,0%** | −91,7% / −79,0% / −46,2% |
+
+Leitura: o stop móvel puro ajuda em um período e atrapalha em outro (nos aprendizes as altas são curtas e o stop móvel
+devolve o lucro). O meio-termo — alvo mais longe (3R) com a trava de 2% garantindo o lucro — foi o mais consistente no 4h e
+no 2h. No 1h nada ganhou com folga: fica como estava (2R). O "deixar correr" de verdade continua no Max (stop móvel 3 ATR +
+trava 5%), onde funciona porque ele só compra a favor da tendência.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
