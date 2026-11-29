@@ -12,3 +12,13 @@ timeframes:
 painel:
   nome: Bot Aprendiz 2h
   port: 8772
+
+# observação (29/11/2026): também compra o "velão verde com volume" (PESQUISA.md seção 29). Fictício.
+exploracao:
+  enabled: true
+  setups:
+    - velao_volume
+    - rompimento
+    - reversao_rsi
+    - padrao_suporte
+    - pullback_livre

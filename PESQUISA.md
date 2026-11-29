@@ -703,6 +703,25 @@ negativos. Aumentar as MOEDAS mantendo a regra dá ~60% mais operações com o m
 perder qualidade". Moedas novas: NEAR, FIL, ETC, AAVE, HBAR, APT, ARB, OP, INJ, SUI (grandes e líquidas; lista escolhida hoje,
 então há algum viés de sobrevivência).
 
+## 29. "Entradas boas que o bot deixou passar" no 1h (29/nov/2026)
+
+Pergunta do Vitor, vendo o gráfico de 1h do ETH (Duda): várias altas pareciam boas entradas. Teste: 16 moedas, 1h, dados até
+29/11/2026; cada sinal "ganha" se subir 2% antes de cair 1,5% (até 24 h); taxas incluídas. Média por operação:
+
+| Sinal | 7 dias | 30 dias | 1 ano | 3 anos |
+|---|---|---|---|---|
+| Velão verde com volume 2× (o do vídeo) | +0,70% (73%) | +0,17% (57%) | −0,19% (45%) | −0,22% (44%) |
+| Rompeu a máxima de 20 h com volume | +0,17% | −0,50% | −0,26% | −0,23% |
+| Repique: caiu 4% em 12 h e fechou verde | −0,87% | −1,02% | −0,34% | −0,38% |
+| RSI saiu de abaixo de 30 | +0,39% | −0,46% | −0,30% | −0,37% |
+| EMA21 cruzou acima da EMA50 | +0,26% | −0,30% | −0,26% | −0,24% |
+| Comprar em qualquer hora (sorteio) | −0,71% | −0,59% | −0,32% | −0,28% |
+
+Leitura: no 1h, em 1 e 3 anos, NENHUM desses sinais é melhor que sortear a hora de entrar (todos ≈ −0,2 a −0,4% depois das
+taxas). As "entradas boas" ficam óbvias só depois que o gráfico se forma (viés de retrospectiva). O "velão com volume" foi
+bem nos últimos 7 e 30 dias, mas no longo prazo não se sustenta. Decisão: ele entra só nos aprendizes de OBSERVAÇÃO (Nico 2h e
+Duda 1h, fictício) para medir ao vivo; não entra no Max.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra

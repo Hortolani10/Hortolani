@@ -22,6 +22,7 @@ DESCRICAO = {
     "pullback_livre": "pullback na EMA21 com gatilho, sem exigir tendência do diário nem BTC",
     "divergencia": "divergência de alta no RSI com candle de alta",
     "capitulacao": "dia de pânico: caiu 10%+ no candle com RSI abaixo de 25",
+    "velao_volume": "velão de alta (corpo > 1,5 ATR) com volume 2× a média",
 }
 
 
@@ -41,6 +42,8 @@ def _mask(df: pd.DataFrame, nome: str, cfg: dict) -> pd.Series:
                 & (c > df["high"].shift(1)))
     if nome == "divergencia":
         return df["pad_divergencia_alta"] & verde
+    if nome == "velao_volume":       # o "velão verde" que o Vitor viu no gráfico (29/11/2026, PESQUISA.md seção 29)
+        return verde & ((c - o) > 1.5 * df["atr"]) & (df["volume"] > 2 * df["vol_ma"])
     if nome == "capitulacao":
         ex = cfg.get("exploracao") or {}
         queda = float(ex.get("capitulacao_queda", 0.10))

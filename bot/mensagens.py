@@ -16,6 +16,7 @@ SETUPS = {
     "padrao_suporte": ("Padrão no suporte", "engolfo de alta ou martelo perto do suporte"),
     "divergencia": ("Divergência no RSI", "divergência de alta no RSI"),
     "pullback_livre": ("Pullback livre", "pullback na EMA21 sem exigir tendência"),
+    "velao_volume": ("Velão com volume", "vela de alta grande com volume 2× a média"),
     "capitulacao": ("Capitulação", "comprou no pânico, vende em 24 h (6 candles de 4h)"),
 }
 CURTO = {   # padrões em poucas palavras para caber no celular

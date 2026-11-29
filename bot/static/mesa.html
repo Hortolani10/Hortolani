@@ -365,7 +365,7 @@ const FALTA={tendencia_maior:"a moeda virar para alta no diário",mercado_btc:"o
  pullback:"um recuo até a média",gatilho:"um candle de confirmação",rsi:"o RSI voltar para a faixa certa",macd:"o MACD virar para cima",
  adx:"mais força na tendência (ADX)",volume:"mais volume",nao_esticado:"o preço esfriar um pouco"};
 const humor=n=>n<20?"em pânico":n<40?"na defensiva":n<60?"indeciso":"comprador";
-const nomeSetup=s=>({tendencia:"tendência",lateral:"lateralização",rompimento:"rompimento",reversao_rsi:"reversão do RSI",padrao_suporte:"padrão no suporte",pullback_livre:"pullback livre",capitulacao:"capitulação"})[s]||s;
+const nomeSetup=s=>({tendencia:"tendência",lateral:"lateralização",rompimento:"rompimento",reversao_rsi:"reversão do RSI",padrao_suporte:"padrão no suporte",pullback_livre:"pullback livre",capitulacao:"capitulação",velao_volume:"velão com volume"})[s]||s;
 const hoje=b=>b.var_hoje??b.hoje_pnl;
 function roteiro(){const bots=(DATA&&DATA.bots)||[],on=bots.filter(b=>b.online&&R["t_"+b.id]),pr=on.find(b=>b.id==="principal")||on[0];if(!pr)return [];
  const K=b=>"t_"+b.id,C=[],tm=pr.termometro||{},n=tm.nota??null,btcP=Object.values(pr.precos||{})[0],btcV=Object.values(pr.var24||{})[0],tend=String(pr.btc||"").toLowerCase();
