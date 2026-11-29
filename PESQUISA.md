@@ -767,6 +767,24 @@ em % (`risk.stop_min_pct`; o tamanho da posição se ajusta, o risco em dinheiro
 
 Adotado 1,6% só no Nico e na Duda (melhor nos três períodos); Max e Lia ficam sem (não muda ou piora).
 
+## 32. Max: a lateralização está ajudando? (29/nov/2026)
+
+Na auditoria, as compras do Max no ETH durante a queda de novembro foram da lateralização (4 compras, 3 perdas). Por setup,
+nos 6 anos: tendência 283 ops, acerto 59%, **+0,20R**, +479,8; lateralização 225 ops, acerto 49%, **−0,05R**, −97,8.
+
+| Max | bot 6 anos (queda) | carteira 6 anos (queda) | bot 12 meses | bot 3 meses |
+|---|---|---|---|---|
+| Lateralização ligada (antes) | +38,2% (12,3%) | +471% (22,7%) | +0,7% | +2,0% |
+| Sem lateralização | +58,4% (8,6%) | +512% (20,5%) | +0,4% | +0,4% |
+| Só com o BTC sem queda | +37,5% (12,4%) | +471% (22,7%) | +1,5% | +1,5% |
+| RSI < 25 | +46,9% (11,9%) | +488% (22,6%) | +0,4% | +0,1% |
+| **Metade do risco (ADOTADO)** | **+44,9% (10,5%)** | **+482% (20,8%)** | **+0,7%** | **+1,3%** |
+
+Leitura: no longo prazo a lateralização tem vantagem ≈ zero (−0,05R em 225 operações, dentro do ruído) e aumenta a queda;
+no mercado de agora ela é quase a única coisa que opera e ajudou um pouco. Meio-termo adotado: continua ligada, com metade
+do risco — melhor nos 6 anos, igual nos 12 meses e com queda menor. Desligar de vez rende mais em 6 anos, mas o Max quase
+para de operar em mercado de queda; reavaliar na revisão mensal.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra

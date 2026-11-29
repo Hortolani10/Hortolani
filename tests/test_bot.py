@@ -1186,7 +1186,7 @@ def test_revisao_mensal_agenda_dia_1():
     assert proxima(datetime(2026, 12, 1, 11, 0, tzinfo=timezone.utc)).strftime("%d/%m/%Y %H:%M") == "01/12/2026 09:10"
     assert proxima(datetime(2026, 12, 31, 23, 0, tzinfo=timezone.utc)).strftime("%d/%m/%Y") == "01/01/2027"
     nomes = [n for n, _ in variantes({"risk": {"trava_gatilho": 0.05}})]
-    assert nomes[0].startswith("Regra atual") and len(nomes) == 4
+    assert nomes[0].startswith("Regra atual") and len(nomes) == 5 and "Sem lateralização" in nomes
 
 
 def test_carteira_rotacao_e_rompimento():

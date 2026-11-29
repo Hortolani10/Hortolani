@@ -37,10 +37,13 @@ def variantes(cfg: dict) -> list[tuple[str, dict]]:
         c = copy.deepcopy(cfg)
         c["risk"].update(risk)
         return c
+    sem_lateral = copy.deepcopy(cfg)
+    sem_lateral.setdefault("lateral", {})["enabled"] = False
     return [("Regra atual (trava +5%)", cfg),
             ("Só stop móvel (sem trava)", com(trava_gatilho=None)),
             ("Trava em +4%", com(trava_gatilho=0.04, trava_lucro=0.04)),
-            ("Trava em +6%", com(trava_gatilho=0.06, trava_lucro=0.06))]
+            ("Trava em +6%", com(trava_gatilho=0.06, trava_lucro=0.06)),
+            ("Sem lateralização", sem_lateral)]
 
 
 def dados(cfg: dict, dias: int = 640) -> dict:

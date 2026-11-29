@@ -109,7 +109,8 @@ lateral:
   rsi_max: 30
   stop_atr: 2.0
   max_bars: 12
-  risk_scale: 1.0
+  risk_scale: 0.5            # metade do risco (29/11/2026, seção 32): em 6 anos a lateralização deu −0,05R por operação;
+                              # com metade do risco o bot rende +44,9% (era +38,2%) e cai menos. Sem ela: +58,4%, mas quase não opera.
 
 # Painel ao vivo no navegador: http://localhost:8765 (só leitura, só neste computador)
 painel:
