@@ -22,3 +22,7 @@ exploracao:
     - reversao_rsi
     - padrao_suporte
     - pullback_livre
+
+# stop nunca a menos de 1,6% da entrada: em moedas paradas (TRX, BTC) a taxa comia metade do risco (seção 31)
+risk:
+  stop_min_pct: 0.016

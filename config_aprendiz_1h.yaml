@@ -26,3 +26,4 @@ exploracao:
 # 1h fica com alvo de 2x o risco: no teste de 29/11/2026 (seção 30) o alvo de 3R não ganhou no 1h.
 risk:
   target_r: 2.0
+  stop_min_pct: 0.016      # stop nunca a menos de 1,6% da entrada: a taxa não come o risco (seção 31)

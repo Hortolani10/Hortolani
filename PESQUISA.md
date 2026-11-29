@@ -749,6 +749,24 @@ devolve o lucro). O meio-termo — alvo mais longe (3R) com a trava de 2% garant
 no 2h. No 1h nada ganhou com folga: fica como estava (2R). O "deixar correr" de verdade continua no Max (stop móvel 3 ATR +
 trava 5%), onde funciona porque ele só compra a favor da tendência.
 
+## 31. Auditoria dos gráficos de 90 dias e o stop "colado" (29/nov/2026)
+
+Auditoria (16 moedas, 90 dias, todos os bots): subidas grandes (+8% em 3 dias no 4h; +6% no 2h; +5% no 1h) e quem pegou.
+Max pegou 9 de 140 (o resto foi barrado pela tendência da moeda/BTC, de propósito) e ficou +2% no período; Lia, Nico e Duda
+pegaram ~57% das subidas e mesmo assim perderam: pegar a subida não é o problema, e sim as compras que viram queda.
+Defeito encontrado: nos aprendizes, BTC e TRX eram sempre as piores moedas (−0,35R a −0,72R). Em moedas que quase não se
+mexem, o stop ficava a ~0,5% da entrada e a taxa (~0,25% ida e volta) comia metade do risco. Correção testada: stop mínimo
+em % (`risk.stop_min_pct`; o tamanho da posição se ajusta, o risco em dinheiro não muda). Média por operação:
+
+| Bot | sem stop mínimo (hist / 12m / 3m) | stop mínimo 1,6% | stop mínimo 2,0% |
+|---|---|---|---|
+| Max 4h | +0,091 / −0,064 / −0,012R | igual (stops do 4h já são largos) | quase igual |
+| Lia 4h | +0,018 / −0,008 / −0,165R | +0,016 / −0,018 / −0,171R | +0,016 / −0,018 / −0,188R |
+| **Nico 2h** | −0,054 / −0,120 / −0,154R | **−0,053 / −0,104 / −0,109R** | −0,053 / −0,084 / −0,122R |
+| **Duda 1h** | −0,101 / −0,159 / −0,191R | **−0,089 / −0,094 / −0,116R** | −0,079 / −0,083 / −0,109R |
+
+Adotado 1,6% só no Nico e na Duda (melhor nos três períodos); Max e Lia ficam sem (não muda ou piora).
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
