@@ -74,6 +74,7 @@ def stop_padrao(df: pd.DataFrame, i: int, cfg: dict) -> float:
     close = float(df["close"].iat[i])
     swing = float(df["low"].iloc[max(0, i - s["swing_lookback"] + 1): i + 1].min()) - 0.2 * a
     dist = min(max(close - swing, r["stop_min_atr"] * a), r["stop_max_atr"] * a)
+    dist = max(dist, close * float(r.get("stop_min_pct") or 0))                # stop nunca colado: taxa não come o risco
     return close - dist
 
 

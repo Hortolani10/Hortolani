@@ -151,6 +151,7 @@ def entry_signal(df: pd.DataFrame, i: int, trend: str, cfg: dict) -> Signal:
     stop = swing_low - 0.2 * a
     dist = close - stop
     dist = min(max(dist, r["stop_min_atr"] * a), r["stop_max_atr"] * a)
+    dist = max(dist, float(row["close"]) * float(r.get("stop_min_pct") or 0))   # stop nunca colado: taxa não come o risco
     stop = close - dist
 
     # Espaço até a resistência (topo anterior). Rompimento de topo = espaço livre.
