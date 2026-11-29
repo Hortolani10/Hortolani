@@ -98,7 +98,7 @@ class Trader:
         del self.positions[sym]
         # diário: memória do bot para aprender com a prática
         registrar({"origem": self.origem, "simbolo": sym, "aberta": pos.opened_at,
-                   "fechada": utcnow().isoformat(), "entrada": pos.entry, "pnl": pnl, "r": r_mult,
+                   "fechada": utcnow().isoformat(), "entrada": pos.entry, "saida": pos.features.get("preco_saida"), "pnl": pnl, "r": r_mult,
                    "motivo": ", ".join(pos.reasons), "taxas": round(pos.taxas, 6), "features": pos.features})
         self._check_drift()
 
@@ -138,6 +138,7 @@ class Trader:
         pos.qty -= qty
         pos.proceeds += got
         pos.reasons.append(reason)
+        pos.features["preco_saida"] = px                 # preço da última venda (aparece no gráfico do painel)
         log.info("VENDA %s qty=%.6f @ %.4f (%s)", sym, qty, px, reason)
         if pos.qty * px < self.broker.min_notional(sym):
             if pos.qty > 0:   # sobra pequena demais para ordem: vende junto se possível
@@ -184,6 +185,7 @@ class Trader:
         pos.taxas += max(0.0, pos.qty * px - got)
         pos.proceeds += got
         pos.qty = 0
+        pos.features["preco_saida"] = px
         lock = trava_preco(pos, self.cfg)
         motivo = "trava de lucro" if lock is not None and pos.stop >= lock * (1 - 1e-9) else "stop"
         pos.reasons.append(motivo)
