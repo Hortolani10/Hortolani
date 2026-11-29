@@ -458,7 +458,10 @@ class Trader:
             r = self.cfg["risk"]
             alvo = (p.entry + float(r.get("target_r", 2.0)) * p.initial_risk
                     if r.get("exit_mode") == "alvo" and p.strategy != "lateral" else None)
+            trava = trava_preco(p, self.cfg)                # trava de lucro: aparece no gráfico para conferir
             pos.append({"simbolo": s, "estrategia": p.strategy, "entrada": p.entry, "preco": px, "stop": p.stop, "alvo": alvo,
+                        "trava": trava, "trava_gatilho": (p.entry * (1 + float(r["trava_gatilho"])) if trava else None),
+                        "trava_ativa": bool(trava and p.stop >= trava * (1 - 1e-9)),
                         "qtd": p.qty, "resultado_pct": px / p.entry - 1, "aberta": p.opened_at})
         return {
             "modo": self.origem, "agora": utcnow().isoformat(),

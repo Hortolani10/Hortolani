@@ -722,6 +722,15 @@ taxas). As "entradas boas" ficam óbvias só depois que o gráfico se forma (vi�
 bem nos últimos 7 e 30 dias, mas no longo prazo não se sustenta. Decisão: ele entra só nos aprendizes de OBSERVAÇÃO (Nico 2h e
 Duda 1h, fictício) para medir ao vivo; não entra no Max.
 
+### 29b. Mesma pergunta em todos os tempos gráficos (2h, 4h, diário)
+
+Mesmos sinais, alvo/stop proporcionais ao tempo gráfico (2h: +3%/−2%; 4h: +4%/−2,5%; diário: +8%/−5%), 16 moedas, taxas
+incluídas. Em 1, 3 e 6 anos, em 2h e 4h, nenhum sinal simples passa de ≈ 0% por operação (o "sorteio" fica em −0,3 a −0,5%).
+No diário, o "velão com volume" foi +0,61% (1 ano) e +0,75% (3 anos), mas −0,24% em 6 anos, com poucos sinais (67 a 376):
+candidato a acompanhar, não a adotar. Conclusão: as altas que "passaram" não eram reconhecíveis na hora com regras simples;
+o que dá lucro nos bots é o FILTRO (tendência, BTC, termômetro) + deixar o ganho correr (stop móvel/trava), não entrar em mais
+velas. Os gráficos do painel agora escrevem o preço exato de cada compra e venda, e mostram a linha da trava de lucro.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
