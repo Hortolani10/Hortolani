@@ -478,7 +478,17 @@ class Trader:
             "inicial": self._inicial(), "aprendiz": bool(exploracao.ativos(self.cfg)),
             "dias": dias, "intradia": [p for p in hist if p[0] >= now_s - 86_400][::3],
             "desempenho": self._desempenho(),
+            "regras": self._regras(),
         }
+
+    def _regras(self) -> dict:
+        """As regras que este bot está usando agora (o relatório da Nina mostra, para conferir o servidor)."""
+        r, lat, ex = self.cfg.get("risk") or {}, self.cfg.get("lateral") or {}, self.cfg.get("exploracao") or {}
+        return {"tf": (self.cfg.get("timeframes") or {}).get("entry"), "saida": r.get("exit_mode"), "alvo_r": r.get("target_r"),
+                "stop_movel_atr": r.get("trailing_atr"), "trava": r.get("trava_gatilho"), "stop_min_pct": r.get("stop_min_pct"),
+                "max_candles": r.get("max_bars"), "risco": r.get("risk_per_trade"), "max_posicoes": r.get("max_open_positions"),
+                "lateral": bool(lat.get("enabled")) and lat.get("risk_scale", 1.0), "setups": exploracao.ativos(self.cfg) or None,
+                "moedas": len(self.cfg.get("symbols") or []), "termometro": bool((self.cfg.get("termometro") or {}).get("enabled"))}
 
     def _registrar_dia(self, total: float, hist: list) -> list:
         """Saldo de ABERTURA de cada dia (horário de Brasília) para o lucro diário. Guarda até 400 dias.
@@ -691,6 +701,16 @@ class Trader:
         if not self.tg or not self.tg.enabled:
             return
         br = datetime.now(timezone(timedelta(hours=-3)))
+        sec = self.cfg.get("secretaria") or {}
+        fech = str(sec.get("fechamento", "21:10"))
+        if (self.painel and self.painel.outros and sec.get("enabled", True) and br.strftime("%H:%M") >= fech
+                and self.state.get("fechamento") != br.strftime("%Y-%m-%d")):
+            self.state["fechamento"] = br.strftime("%Y-%m-%d")      # Nina: relatório de fechamento do dia (candle diário fechou às 21h)
+            try:
+                arq = self.painel.salvar_relatorio()
+                self.tg.send(self.fechamento_text(arq), dedupe_s=0)
+            except Exception:
+                log.exception("erro no fechamento da Nina")
         if self.painel and self.painel.outros and br.hour >= 9 and self.state.get("bom_dia") != br.strftime("%Y-%m-%d"):
             self.state["bom_dia"] = br.strftime("%Y-%m-%d")          # sinal de vida diário (só o bot principal manda)
             self.tg.send(self.bom_dia_text(), dedupe_s=0)
@@ -703,6 +723,21 @@ class Trader:
                 self.tg.send("🗓 Resumo do dia\n" + self.status_text() + "\n" + self._resumo_aprendiz(), dedupe_s=0)
             else:
                 self.tg.send("🗓 Resumo do dia\n" + self.status_text() + "\n\n" + self.radar_text(), dedupe_s=0)
+
+    def fechamento_text(self, arq) -> str:
+        """Aviso da Nina no Telegram: o relatório do dia está pronto (resumo de 3 linhas)."""
+        try:
+            bots = json.loads(self.painel.central()).get("bots", [])
+        except Exception:
+            bots = []
+        on = [b for b in bots if b.get("online")]
+        pr = next((b for b in on if b["id"] == "principal"), {})
+        apv = sum(float(b.get("var_hoje") or 0) for b in on if b.get("aprendiz"))
+        ops = sum(int(b.get("hoje_ops") or 0) for b in on)
+        return (f"🗂 Nina: fechamento do dia pronto ({arq.stem})\n"
+                f"Principal hoje {mensagens.sinal(float(pr.get('var_hoje') or 0))} USDT · aprendizes {mensagens.sinal(apv)} (fictício) · {ops} operação(ões)\n"
+                f"{len(on)}/{len(bots)} bots no ar\n"
+                "Abra a Mesa dos Robôs → clique na Nina → \"Chamar o Claude\" para eu analisar e propor ajustes.")
 
     def bom_dia_text(self) -> str:
         """Mensagem das 9h: todos no ar? como está o mercado? por que ninguém comprou?"""

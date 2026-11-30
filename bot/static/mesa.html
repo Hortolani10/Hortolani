@@ -76,7 +76,7 @@ footer{color:var(--faint);font-size:12px}
 <main>
  <div class="faixa" id="faixa"><span>Carregando a sala…</span></div>
  <section class="escwrap" aria-label="Escritório dos robôs em 3D"><div id="esc"><div class="ajuda3d">arraste para girar · role ou pinça para zoom</div></div></section>
- <p class="dica">O escritório dos bots em 3D. Na ilha da frente ficam os bots: Max, o Principal (estrela e mesa dourada), os aprendizes Lia, Rafa, Bia, Nico e Duda (de capelo) e Brava, da capitulação (de capacete). Perto da janela fica a equipe: Otto, o Chefe; Celso, o Termômetro; Tito, da Tendência do BTC; e Dona Moeda, do Cofre. Eles levantam e vão até a mesa do colega conversar com os números reais, fazem reunião na sala de vidro e tomam café na copa. A luz na divisória de cada mesa mostra o estado: verde trabalhando, amarelo esperando, vermelho em alerta. Toque num robô ou numa plaquinha para ver a ficha.</p>
+ <p class="dica">O escritório dos bots em 3D. Na ilha da frente ficam os bots: Max, o Principal (estrela e mesa dourada), os aprendizes Lia, Rafa, Bia, Nico e Duda (de capelo) e Brava, da capitulação (de capacete). Perto da janela fica a equipe: Otto, o Chefe; Celso, o Termômetro; Tito, da Tendência do BTC; e Dona Moeda, do Cofre. Eles levantam e vão até a mesa do colega conversar com os números reais, fazem reunião na sala de vidro e tomam café na copa. A luz na divisória de cada mesa mostra o estado: verde trabalhando, amarelo esperando, vermelho em alerta. Toque num robô ou numa plaquinha para ver a ficha. Na recepção, a <b>Nina</b> (secretária) monta o relatório de tudo e chama o Claude para você; o fechamento dela é às 21h10.</p>
  <section class="bloco"><h2>Conversa da sala</h2><div id="conversa"><div class="muted">Os robôs já vão começar a conversar…</div></div></section>
  <section class="bloco"><h2>Quem está na sala</h2><div class="cards" id="cards"></div></section>
  <section class="bloco"><h2>Registro ao vivo · o que cada bot fez por último</h2><div class="linhas num" id="linhas"></div></section>
@@ -290,6 +290,40 @@ function confete(k,n=40){const r=R[k];if(!r)return;const cs=["#ffe066","#2fd39d"
  for(let i=0;i<n;i++){const m=new THREE.Mesh(confGeo,GLOW(cs[i%cs.length]));m.position.set(r.x+(Math.random()-.5)*.4,2.2,r.z+(Math.random()-.5)*.4);scene.add(m);
   CONF.push({m,vx:(Math.random()-.5)*3,vy:2+Math.random()*2.5,vz:(Math.random()-.5)*3,vida:1.8+Math.random()})}}
 
+/* ================= Nina, a secretária (recepção) ================= */
+PAP.nina={k:"nina",apelido:"Nina",nome:"Secretária",cor:"#f9a8d4",acc:"fone",fun:"anota os pedidos e liga para o Claude"};
+add(new RoundedBoxGeometry(2.4,1.0,.6,3,.1),M(0xece7df,{roughness:.35}),-1.0,.5,7.05);add(new RoundedBoxGeometry(2.5,.06,.75,2,.03),M(0x8b6a48,{roughness:.4}),-1.0,1.03,7.0);
+add(new THREE.BoxGeometry(2.4,.05,.02),GLOW("#f9a8d4"),-1.0,.75,7.36,false);
+{const tel=add(new RoundedBoxGeometry(.3,.08,.22,2,.03),M(0x1f2937),-.35,1.1,6.95);tel.userData.k="nina";}
+const NINA={k:"nina",x:-1.0,z:6.35,v:robo3d(PAP.nina),path:[],sentado:true,olhar:0,festa:0,triste:0,surpresa:0,dorme:false,sx:-1};
+NINA.v.g.position.set(-1.0,0,6.35);add(new RoundedBoxGeometry(.6,.1,.58,2,.04),M(0x1f2937),-1.0,.5,6.3);
+{const d=document.createElement("div");d.className="tag";d.innerHTML='<i class="luz trab"></i>Nina<span class="cargo">&nbsp;· Secretária · clique para chamar o Claude</span>';d.onclick=()=>abrirNina();
+ const o=new CSS2DObject(d);o.position.set(-1.0,.05,7.75);scene.add(o)}
+async function ninaFala(txt,ms){const b=NINA.v.bal,id=(NINA.falaId=(NINA.falaId||0)+1);b.innerHTML=`<small>Nina · Secretária</small>${esc(txt)}`;b.style.setProperty("--c","#f9a8d4");b.classList.add("on");
+ await espera(ms||4000);if(NINA.falaId===id)b.classList.remove("on")}
+let SEC={fechamento:"21:10",link_claude:"",dias:[]};
+async function abrirNina(){try{SEC=await fetch("/api/relatorios",{cache:"no-store"}).then(r=>r.json())}catch(e){}
+ const dias=(SEC.dias||[]).slice(0,10).map(d=>`<a class="btn" href="/api/relatorio?dia=${encodeURIComponent(d)}" target="_blank" rel="noopener">${d.split("-").reverse().join("/")}</a>`).join(" ");
+ $("fichacx").style.setProperty("--cor","#f9a8d4");
+ $("fichacx").innerHTML=`<h3>${svgRobo(PAP.nina)}Nina · Secretária</h3>
+  <div class="muted">Ela junta tudo o que os bots estão fazendo e liga para o Claude. O mercado cripto não fecha, mas o candle diário da Binance fecha às 21h de Brasília; o <b>fechamento da Nina é às ${esc(SEC.fechamento||"21:10")}</b>, com o relatório guardado e um aviso no Telegram.</div>
+  <p style="margin:12px 0 6px"><b>O que você precisa que o Claude veja ou ajuste?</b></p>
+  <textarea id="pedido" rows="4" style="width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--fg)" placeholder="Ex.: verifica por que a Duda está perdendo no ETH"></textarea>
+  <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn" id="chamar" type="button">📞 Copiar relatório e chamar o Claude</button>
+   <a class="btn" id="ver" href="/api/relatorio" target="_blank" rel="noopener">👁 Ver o relatório de agora</a></p>
+  <div id="ninaStatus" class="muted" style="font-size:12px"></div>
+  ${dias?`<p class="muted" style="margin-top:12px;font-size:12px">Fechamentos anteriores: ${dias}</p>`:""}
+  <p><button class="btn" id="fecha" type="button">Fechar</button></p>`;
+ $("ficha").classList.add("on");$("pedido").focus();
+ $("chamar").onclick=async()=>{const st=$("ninaStatus");st.textContent="Montando o relatório…";
+  let txt="";try{txt=await fetch("/api/relatorio?pedido="+encodeURIComponent($("pedido").value),{cache:"no-store"}).then(r=>r.text())}catch(e){st.textContent="Não consegui montar o relatório agora.";return}
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="width:100%;height:160px;margin-top:8px";st.innerHTML="Copie o texto abaixo (Ctrl+A, Ctrl+C) e cole na conversa com o Claude:";st.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(e){}}
+  if(ok)st.innerHTML=`<b class="up">✓ Copiado!</b> ${SEC.link_claude?"Abri a conversa com o Claude numa nova aba: ":"Abra a conversa com o Claude e "}cole (Ctrl+V) e envie.`;
+  if(SEC.link_claude)window.open(SEC.link_claude,"_blank","noopener");
+  ninaFala("📞 Liguei para o Claude! É só colar a mensagem e enviar.",5000);anota("nina","todos","enviou um relatório para o Claude"+($("pedido").value?": "+$("pedido").value.slice(0,80):""),true)};
+ $("ver").href="/api/relatorio?pedido="+encodeURIComponent($("pedido").value||"");$("pedido").oninput=()=>{$("ver").href="/api/relatorio?pedido="+encodeURIComponent($("pedido").value)}}
+
 /* ================= animação ================= */
 let ultimo=performance.now();
 function anima(agora){const dt=Math.min(.1,(agora-ultimo)/1000),t=agora/1000;ultimo=agora;
@@ -297,6 +331,7 @@ function anima(agora){const dt=Math.min(.1,(agora-ultimo)/1000),t=agora/1000;ult
    if(d>.001)r.olhar=Math.atan2(dx,dz);
    if(d<=v){r.x=tx;r.z=tz;r.path.shift();if(!r.path.length){r.olhar=r.olharFim??r.olhar;const f=r.fim;r.fim=null;f&&f()}}else{r.x+=dx/d*v;r.z+=dz/d*v}}
   r.v.g.position.x=r.x;r.v.g.position.z=r.z;pose(r,t,dt)}
+ pose(NINA,t,dt);
  for(let i=CONF.length-1;i>=0;i--){const c=CONF[i];c.vy-=6*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;c.m.rotation.x+=dt*8;c.m.rotation.y+=dt*6;c.vida-=dt;
   if(c.vida<=0||c.m.position.y<0){scene.remove(c.m);c.m.material.dispose();CONF.splice(i,1)}}
  ctl.update();renderer.render(scene,cam);lab.render(scene,cam);requestAnimationFrame(anima)}
@@ -349,7 +384,7 @@ const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let toque=null;
 renderer.domElement.addEventListener("pointerdown",e=>{toque=[e.clientX,e.clientY]});
 renderer.domElement.addEventListener("pointerup",e=>{if(!toque||Math.hypot(e.clientX-toque[0],e.clientY-toque[1])>6)return;const b=renderer.domElement.getBoundingClientRect();
  ptr.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(ptr,cam);
- const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.userData.k);if(hit)ficha(hit.object.userData.k)});
+ const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.userData.k);if(hit){const k=hit.object.userData.k;k==="nina"?abrirNina():ficha(k)}});
 /* ícone do robô nos cartões e na ficha (SVG simples, mesmo visual da sala) */
 function svgRobo(p){const c=p.cor,a=p.acc;
  const ac=a==="estrela"?`<path d="M30 36l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" fill="#ffd23f"/>`:a==="capelo"?`<rect x="14" y="5" width="24" height="4" rx="1" fill="#1d2433"/><rect x="19" y="8" width="14" height="4" fill="#1d2433"/><path d="M36 7v8" stroke="#ffd23f" stroke-width="1.4"/>`:

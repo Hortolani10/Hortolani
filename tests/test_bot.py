@@ -1047,6 +1047,13 @@ def test_historico_junta_todos_os_bots(monkeypatch, tmp_path):
     except urllib.error.HTTPError as e:
         assert e.code == 404
     sala = _j.loads(urllib.request.urlopen(base + "/api/sala", timeout=10).read())
+    rel = urllib.request.urlopen(base + "/api/relatorio?pedido=teste", timeout=10).read().decode()
+    assert "Relatório da Nina" in rel and "teste" in rel and "aprendiz-4h" in rel
+    assert "dias" in _j.loads(urllib.request.urlopen(base + "/api/relatorios", timeout=5).read())
+    try:
+        urllib.request.urlopen(base + "/api/relatorio?dia=../config", timeout=5); assert False
+    except urllib.error.HTTPError as e:
+        assert e.code == 404
     assert [b["id"] for b in sala["bots"]] == ["principal", "aprendiz-4h"]
     s_ap.shutdown(); s_m.shutdown()
 
@@ -1234,3 +1241,25 @@ def test_bom_dia_mostra_quem_esta_no_ar():
                            state={"radar": {"BTC/USDT": {"tendencia": "BAIXA"}}})
     txt = Trader.bom_dia_text(fake)
     assert "2 de 3 bots no ar" in txt and "aprendiz-rotacao" in txt and "Aprendiz 4h 3" in txt and "12/100" in txt
+
+
+def test_relatorio_da_nina():
+    """Relatório de fechamento: mercado, bots, regras em uso, posições, operações de 24 h e avisos do log."""
+    from datetime import datetime, timedelta, timezone
+    from bot.painel import relatorio_texto
+    agora = datetime.now(timezone.utc)
+    sala = {"bots": [
+        {"id": "principal", "online": True, "carteira": 100.0, "var_hoje": 0.5, "var_7d": -1.2, "ops": 41, "hoje_ops": 1, "acerto": .46, "media_r": -.06,
+         "termometro": {"nota": 12, "rotulo": "queda forte", "moedas_em_alta": 1, "moedas": 16}, "precos": {"BTC/USDT": 60458.0}, "var24": {"BTC/USDT": -1.5},
+         "btc": "BAIXA", "regras": {"tf": "4h", "trava": 0.05, "lateral": 0.5}, "avisos": ["2026-11-30 10:00:00,000 WARNING BNB para taxas acabando"],
+         "posicoes": [{"simbolo": "SOL/USDT", "estrategia": "tendencia", "entrada": 140, "preco": 141, "stop": 135, "resultado_pct": .007, "aberta": "2026-11-30T08:00"}],
+         "radar": [{"simbolo": "XRP/USDT", "regras_ok": 5, "regras_total": 11, "falhou": ["mercado_btc"], "sinal_tendencia": False}]},
+        {"id": "aprendiz-1h", "online": False}]}
+    ops = [{"bot": "aprendiz-4h", "simbolo": "ETH/USDT", "setup": "rompimento", "entrada": 1672.77, "saida": 1700.1, "pnl": 1.2, "r": .6,
+            "motivo": "trava de lucro", "fechada": (agora - timedelta(hours=2)).isoformat()},
+           {"bot": "principal", "simbolo": "BTC/USDT", "pnl": -1, "r": -1, "fechada": (agora - timedelta(days=3)).isoformat()}]
+    txt = relatorio_texto(sala, ops, "verifica a Duda", datetime(2026, 11, 30, 21, 10))
+    for trecho in ("Pedido do Vitor", "verifica a Duda", "Termômetro 12/100", "FORA DO AR: aprendiz-1h", "trava=0.05", "SOL/USDT",
+                   "1.672,7700 → 1.700,1000", "trava de lucro", "BTC em alta", "BNB para taxas acabando"):
+        assert trecho in txt, trecho
+    assert "BTC/USDT [" not in txt                      # operação de 3 dias atrás não entra nas últimas 24 h

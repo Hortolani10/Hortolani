@@ -15,6 +15,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs, urlencode, urlparse
 from collections import deque
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -26,6 +27,23 @@ def _tail(path: Path, n: int) -> list[str]:
         return []
     with path.open(encoding="utf-8", errors="replace") as f:
         return [x.rstrip("\n") for x in deque(f, maxlen=n)]
+
+
+def _avisos(path: Path, horas: int = 24, maximo: int = 15) -> list[str]:
+    """Avisos e erros do log nas últimas `horas` (sem repetir a mesma mensagem), para o relatório da Nina."""
+    limite = (datetime.now() - timedelta(hours=horas)).strftime("%Y-%m-%d %H:%M")
+    vistos, out = set(), []
+    for linha in reversed(_tail(path, 3000)):
+        if linha[:16] < limite:
+            break
+        if " WARNING " in linha or " ERROR " in linha:
+            chave = linha[24:].split(" @ ")[0][:90]
+            if chave not in vistos:
+                vistos.add(chave)
+                out.append(linha[:220])
+        if len(out) >= maximo:
+            break
+    return out[::-1]
 
 
 def _get_json(url: str, timeout: float = 4.0) -> dict:
@@ -84,9 +102,85 @@ def sala_bot(nome: str, d: dict | None, erro: str | None = None) -> dict:
                         r.get("tendencia")] for r in rad.values()],
             "btc": (rad.get("BTC/USDT") or {}).get("tendencia"), "moedas": len(rad),
             "metodo": d.get("metodo"), "metodo_fala": d.get("metodo_fala"),
+            "regras": d.get("regras") or {}, "avisos": d.get("avisos") or [], "media_r": dz.get("media_r"), "taxas": dz.get("taxas"),
             "ops": dz.get("ops", 0), "acerto": dz.get("acerto"), "hoje_ops": dz.get("hoje_ops", 0), "hoje_pnl": dz.get("hoje_pnl"),
             "realizado": dz.get("realizado"), **_variacoes(cart, d.get("dias") or []),
             "equity": [v for _, v in (d.get("equity_hist") or [])][-80:], "log": (d.get("log") or [])[-30:]}
+
+
+BR = timezone(timedelta(hours=-3))
+FALTA = {"tendencia_maior": "moeda em alta no diário", "mercado_btc": "BTC em alta", "emas_alinhadas": "médias alinhadas",
+         "pullback": "recuo até a EMA21", "gatilho": "candle de confirmação", "rsi": "RSI na faixa", "macd": "MACD subindo",
+         "adx": "força (ADX)", "volume": "volume", "nao_esticado": "preço não esticado"}
+
+
+def _n(v, casas: int = 2, sinal: bool = False) -> str:
+    if v is None:
+        return "—"
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return str(v)
+    return (f"{v:+,.{casas}f}" if sinal else f"{v:,.{casas}f}").replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def relatorio_texto(sala: dict, ops: list[dict], pedido: str = "", agora: datetime | None = None) -> str:
+    """Relatório de fechamento da Nina: compacto, completo e fácil de o Claude analisar (Markdown)."""
+    agora = agora or datetime.now(BR)
+    bots = sala.get("bots") or []
+    on = [b for b in bots if b.get("online")]
+    pr = next((b for b in on if b["id"] == "principal"), on[0] if on else {})
+    tm = pr.get("termometro") or {}
+    btc_p = next(iter((pr.get("precos") or {}).values()), None)
+    btc_v = next(iter((pr.get("var24") or {}).values()), None)
+    L = [f"# Relatório da Nina · {agora:%d/%m/%Y %H:%M} (Brasília)", ""]
+    if pedido.strip():
+        L += ["## Pedido do Vitor", pedido.strip()[:2000], ""]
+    L += ["## Mercado",
+          f"- Termômetro {tm.get('nota', '—')}/100 · {tm.get('rotulo', '—')} · {tm.get('moedas_em_alta', '?')} de {tm.get('moedas', '?')} moedas em alta",
+          f"- BTC {_n(btc_p, 0)} USDT ({_n(btc_v, 1, True)}% 24h) · diário {str(pr.get('btc') or '—').lower()}",
+          f"- Bots no ar: {len(on)}/{len(bots)}" + ("" if len(on) == len(bots) else " · FORA DO AR: " + ", ".join(b["id"] for b in bots if not b.get("online"))),
+          "", "## Bots",
+          "| bot | saldo | hoje | 7 dias | ops (hoje) | acerto | média R | posições |", "|---|---|---|---|---|---|---|---|"]
+    for b in on:
+        L.append(f"| {b['id']}{' (fict.)' if b.get('aprendiz') else ''} | {_n(b.get('carteira'))} | {_n(b.get('var_hoje'), 2, True)} | {_n(b.get('var_7d'), 2, True)} | "
+                 f"{b.get('ops', 0)} ({b.get('hoje_ops', 0)}) | {_n((b.get('acerto') or 0) * 100, 0) + '%' if b.get('acerto') is not None else '—'} | "
+                 f"{_n(b.get('media_r'), 2, True)} | {len(b.get('posicoes') or [])} |")
+    L += ["", "## Regras em uso (conferir se a atualização entrou)"]
+    for b in on:
+        rg = {k: v for k, v in (b.get("regras") or {}).items() if v not in (None, False, [], "")}
+        L.append(f"- {b['id']}: " + (", ".join(f"{k}={v}" for k, v in rg.items()) if rg else "—"))
+    L += ["", "## Posições abertas"]
+    pos = [(b, p) for b in on for p in b.get("posicoes") or []]
+    if not pos:
+        L.append("- nenhuma")
+    for b, p in pos:
+        L.append(f"- {b['id']}: {p.get('simbolo')} [{p.get('estrategia')}] entrada {_n(p.get('entrada'), 4)} · agora {_n(p.get('preco'), 4)} "
+                 f"({_n((p.get('resultado_pct') or 0) * 100, 2, True)}%) · stop {_n(p.get('stop'), 4)} · desde {str(p.get('aberta') or '')[:16]}")
+    L += ["", "## Operações fechadas nas últimas 24 h"]
+    corte = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+    rec = [o for o in ops if str(o.get("fechada") or "") >= corte]
+    if not rec:
+        L.append("- nenhuma")
+    else:
+        L += ["| bot | moeda | setup | entrada → saída | resultado | motivo |", "|---|---|---|---|---|---|"]
+        for o in rec[:40]:
+            f = o.get("features") or {}
+            L.append(f"| {o.get('bot')} | {str(o.get('simbolo', '')).split('/')[0]} | {o.get('setup') or f.get('estrategia') or 'tendencia'} | "
+                     f"{_n(o.get('entrada'), 4)} → {_n(o.get('saida'), 4)} | {_n(o.get('pnl'), 2, True)} USDT ({_n(o.get('r'), 2, True)}R) | {o.get('motivo') or '—'} |")
+        if len(rec) > 40:
+            L.append(f"- … e mais {len(rec) - 40}")
+    L += ["", "## Mais perto de entrar (radar)"]
+    for b in on:
+        top = (b.get("radar") or [])[:2]
+        if top:
+            L.append(f"- {b['id']}: " + "; ".join(f"{str(r['simbolo']).split('/')[0]} {r.get('regras_ok')}/{r.get('regras_total')}"
+                                                    + ("" if r.get("sinal_tendencia") else " (falta: " + ", ".join(FALTA.get(x, x) for x in (r.get("falhou") or [])[:3]) + ")")
+                                                    for r in top))
+    L += ["", "## Avisos e erros do log (24 h)"]
+    av = [(b["id"], a) for b in on for a in b.get("avisos") or []]
+    L += [f"- {i}: {a}" for i, a in av] or ["- nenhum"]
+    return "\n".join(L) + "\n"
 
 
 def _variacoes(cart: float, dias: list) -> dict:
@@ -131,6 +225,7 @@ class Painel:
         self.lock = threading.Lock()
         self._central: tuple[float, bytes] | None = None
         self._sala: tuple[float, bytes] | None = None
+        self.secretaria: dict = {"fechamento": "21:10", "link_claude": ""}   # Nina: horário do fechamento e link da conversa
 
     def update(self, snap: dict, charts: dict | None = None) -> None:
         with self.lock:
@@ -192,6 +287,7 @@ class Painel:
         with self.lock:
             d = dict(self.data)
         d["log"] = _tail(Path("logs/bot.log"), 40)
+        d["avisos"] = _avisos(Path("logs/bot.log"))
         diario = []
         for line in _tail(Path("logs/diario.jsonl"), 15):
             try:
@@ -257,6 +353,20 @@ class Painel:
         self._sala = (time.time(), body)
         return body
 
+    def relatorio(self, pedido: str = "") -> str:
+        sala = json.loads(self.sala())
+        ops = json.loads(self.historico()).get("operacoes") or []
+        return relatorio_texto(sala, ops, pedido)
+
+    def salvar_relatorio(self, pasta: Path = Path("relatorios"), manter: int = 60) -> Path:
+        """Fechamento do dia: guarda o relatório em relatorios/AAAA-MM-DD.md (mantém os últimos `manter`)."""
+        pasta.mkdir(parents=True, exist_ok=True)
+        arq = pasta / f"{datetime.now(BR):%Y-%m-%d}.md"
+        arq.write_text(self.relatorio(), encoding="utf-8")
+        for velho in sorted(pasta.glob("*.md"))[:-manter]:
+            velho.unlink()
+        return arq
+
     def start(self) -> None:
         painel = self
 
@@ -295,6 +405,17 @@ class Painel:
                     self._send(200, painel.historico(), "application/json; charset=utf-8")
                 elif u.path == "/api/sala":
                     self._send(200, painel.sala(), "application/json; charset=utf-8")
+                elif u.path == "/api/relatorio":           # relatório da Nina (agora, ou de um dia guardado)
+                    dia = (q.get("dia") or [""])[0]
+                    if dia:
+                        arq = Path("relatorios") / f"{dia}.md"
+                        ok = len(dia) == 10 and dia.replace("-", "").isdigit() and arq.exists()   # só AAAA-MM-DD
+                        self._send(200 if ok else 404, arq.read_bytes() if ok else b"relatorio nao encontrado", "text/markdown; charset=utf-8")
+                    else:
+                        self._send(200, painel.relatorio((q.get("pedido") or [""])[0][:2000]).encode(), "text/markdown; charset=utf-8")
+                elif u.path == "/api/relatorios":
+                    dias = sorted((x.stem for x in Path("relatorios").glob("*.md")), reverse=True)[:60] if Path("relatorios").exists() else []
+                    self._send(200, json.dumps({"dias": dias, **painel.secretaria}, ensure_ascii=False).encode(), "application/json; charset=utf-8")
                 elif u.path == "/api/central":
                     self._send(200, painel.central(), "application/json; charset=utf-8")
                 elif u.path == "/api/status":
@@ -335,7 +456,9 @@ def from_config(cfg: dict) -> Painel | None:
     host = os.getenv("PAINEL_HOST", pc.get("host", "127.0.0.1"))
     port = int(pc.get("port", 8765)) + (1 if cfg.get("mode") == "live" else 0)   # paper 8765, testnet/real 8766
     nome = cfg.get("instancia") or "principal"
-    return Painel(host, port, nome, pc.get("outros") or {})
+    p = Painel(host, port, nome, pc.get("outros") or {})
+    p.secretaria.update({k: v for k, v in (cfg.get("secretaria") or {}).items() if k in ("fechamento", "link_claude")})
+    return p
 
 
 HTML = (Path(__file__).with_name("static") / "painel.html").read_text(encoding="utf-8")

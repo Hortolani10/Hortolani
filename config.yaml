@@ -149,3 +149,11 @@ paper:
 
 loop:
   poll_seconds: 60
+
+# Nina, a secretária (Mesa dos Robôs): todo dia às 21h10 de Brasília (10 min depois do fechamento do candle diário da
+# Binance, que é 00:00 UTC) ela guarda o relatório de fechamento em runtime/relatorios/ e avisa no Telegram.
+# Na Mesa, clique nela: ela copia o relatório + o seu pedido e abre a conversa com o Claude (você só cola e envia).
+secretaria:
+  enabled: true
+  fechamento: "21:10"
+  link_claude: "https://claude.ai/code/session_01K4XLen73xZXAdKnyUNC3Du"   # a conversa com o Claude (troque se abrir outra)

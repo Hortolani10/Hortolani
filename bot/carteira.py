@@ -214,7 +214,8 @@ class Carteira:
                 "timeframes": {"entry": "1d", "trend": "1d"}, "termometro": None, "inicial": self.st["inicial"], "aprendiz": True,
                 "metodo": NOMES[self.metodo], "metodo_fala": fala,
                 "dias": sorted(self.st["dias"].items()), "intradia": [p for p in hist if p[0] >= agora - 86_400][::3],
-                "desempenho": self._desempenho()}
+                "desempenho": self._desempenho(), "regras": {"tf": "1d", "metodo": self.metodo, **{k: v for k, v in self.k.items() if k != "metodo"},
+                                                              "moedas": len(self.sim)}}
 
     def rodar(self) -> None:
         self.painel.start()
