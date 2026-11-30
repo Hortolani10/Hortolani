@@ -464,6 +464,7 @@ class Trader:
             pos.append({"simbolo": s, "estrategia": p.strategy, "entrada": p.entry, "preco": px, "stop": p.stop, "alvo": alvo,
                         "trava": trava, "trava_gatilho": (p.entry * (1 + float(r["trava_gatilho"])) if trava else None),
                         "trava_ativa": bool(trava and p.stop >= trava * (1 - 1e-9)),
+                        "maxima": p.highest, "candles": p.bars,
                         "qtd": p.qty, "resultado_pct": px / p.entry - 1, "aberta": p.opened_at})
         return {
             "modo": self.origem, "agora": utcnow().isoformat(),
@@ -734,7 +735,14 @@ class Trader:
         pr = next((b for b in on if b["id"] == "principal"), {})
         apv = sum(float(b.get("var_hoje") or 0) for b in on if b.get("aprendiz"))
         ops = sum(int(b.get("hoje_ops") or 0) for b in on)
-        return (f"🗂 Nina: fechamento do dia pronto ({arq.stem})\n"
+        try:
+            pl = json.loads(arq.with_suffix(".json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pl = {}
+        verm = [x["txt"] for x in pl.get("achados", []) if x.get("sev") == "vermelho"][:3]
+        aud = (f"Auditoria: 🔴 {pl.get('vermelho', 0)} · 🟡 {pl.get('amarelo', 0)} · 🟢 {pl.get('ok', 0)}\n"
+               + "".join(f"🔴 {t}\n" for t in verm)) if pl else ""
+        return (f"🗂 Nina: fechamento do dia pronto ({arq.stem})\n" + aud +
                 f"Principal hoje {mensagens.sinal(float(pr.get('var_hoje') or 0))} USDT · aprendizes {mensagens.sinal(apv)} (fictício) · {ops} operação(ões)\n"
                 f"{len(on)}/{len(bots)} bots no ar\n"
                 "Abra a Mesa dos Robôs → clique na Nina → \"Chamar o Claude\" para eu analisar e propor ajustes.")

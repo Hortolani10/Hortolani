@@ -92,7 +92,8 @@ def sala_bot(nome: str, d: dict | None, erro: str | None = None) -> dict:
             "carteira": cart, "inicial": d.get("inicial"), "cofre": d.get("cofre"), "cofre_moedas": d.get("cofre_moedas") or {},
             "termometro": d.get("termometro"), "precos": {k: v for k, v in (d.get("precos") or {}).items() if k.startswith("BTC/")},
             "var24": {k: v for k, v in (d.get("var24") or {}).items() if k.startswith("BTC/")},
-            "posicoes": [{k: p.get(k) for k in ("simbolo", "estrategia", "entrada", "preco", "stop", "resultado_pct", "aberta")}
+            "posicoes": [{k: p.get(k) for k in ("simbolo", "estrategia", "entrada", "preco", "stop", "resultado_pct", "aberta", "alvo",
+                                                 "trava", "trava_gatilho", "trava_ativa", "maxima", "candles")}
                          for p in d.get("posicoes") or []],
             "radar": [{"simbolo": s, **{k: r.get(k) for k in ("tendencia", "regras_ok", "regras_total", "falhou", "rsi",
                                                               "sinal_tendencia", "sinal_lateral", "preco")}} for s, r in top],
@@ -103,6 +104,7 @@ def sala_bot(nome: str, d: dict | None, erro: str | None = None) -> dict:
             "btc": (rad.get("BTC/USDT") or {}).get("tendencia"), "moedas": len(rad),
             "metodo": d.get("metodo"), "metodo_fala": d.get("metodo_fala"),
             "regras": d.get("regras") or {}, "avisos": d.get("avisos") or [], "media_r": dz.get("media_r"), "taxas": dz.get("taxas"),
+            "agora": d.get("agora"), "versao": d.get("versao"), "por_setup": dz.get("por_setup") or {},
             "ops": dz.get("ops", 0), "acerto": dz.get("acerto"), "hoje_ops": dz.get("hoje_ops", 0), "hoje_pnl": dz.get("hoje_pnl"),
             "realizado": dz.get("realizado"), **_variacoes(cart, d.get("dias") or []),
             "equity": [v for _, v in (d.get("equity_hist") or [])][-80:], "log": (d.get("log") or [])[-30:]}
@@ -124,7 +126,112 @@ def _n(v, casas: int = 2, sinal: bool = False) -> str:
     return (f"{v:+,.{casas}f}" if sinal else f"{v:,.{casas}f}").replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def relatorio_texto(sala: dict, ops: list[dict], pedido: str = "", agora: datetime | None = None) -> str:
+def _iso(v) -> datetime | None:
+    try:
+        d = datetime.fromisoformat(str(v))
+        return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def auditar(sala: dict, ops: list[dict], agora: datetime | None = None) -> dict:
+    """Auditoria diária: saúde, conformidade com as regras, execução e estatística. Devolve os achados em ordem
+    de prioridade (vermelho = corrigir, amarelo = observar) e quantas verificações passaram."""
+    agora = (agora or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    achados, ok = [], 0
+
+    def achado(sev, area, txt, chave):
+        achados.append({"sev": sev, "area": area, "txt": txt, "chave": chave})
+
+    bots = sala.get("bots") or []
+    on = [b for b in bots if b.get("online")]
+    # 1. saúde
+    for b in bots:
+        if not b.get("online"):
+            achado("vermelho", "saúde", f"{b['id']} fora do ar ({b.get('erro') or 'sem resposta'})", f"off:{b['id']}")
+            continue
+        ok += 1
+        t = _iso(b.get("agora"))
+        if t and (agora - t).total_seconds() > 20 * 60:
+            achado("vermelho", "saúde", f"{b['id']} não atualiza há {int((agora - t).total_seconds() // 60)} min", f"atraso:{b['id']}")
+        else:
+            ok += 1
+        for a in b.get("avisos") or []:
+            txt = a.split(" ", 3)[-1][:160]
+            grave = any(x in a for x in (" ERROR ", "sem stop ativo", "Traceback", "falhou"))
+            achado("vermelho" if grave else "amarelo", "saúde", f"{b['id']}: {txt}", f"aviso:{b['id']}:{txt[:50]}")
+    versoes = {b.get("versao") for b in on if b.get("versao")}
+    if len(versoes) > 1:
+        achado("vermelho", "saúde", "bots com versões de código diferentes: " + ", ".join(f"{b['id']}={b.get('versao')}" for b in on), "versao")
+    else:
+        ok += 1
+    # 2. conformidade com as regras
+    for b in on:
+        rg = b.get("regras") or {}
+        pos = b.get("posicoes") or []
+        if rg.get("max_posicoes") and len(pos) > int(rg["max_posicoes"]):
+            achado("vermelho", "regras", f"{b['id']}: {len(pos)} posições abertas (máximo {rg['max_posicoes']})", f"maxpos:{b['id']}")
+        else:
+            ok += 1
+        for q in pos:
+            m, nome = q.get("simbolo"), f"{b['id']} {str(q.get('simbolo')).split('/')[0]}"
+            if not b.get("metodo"):                       # aprendizes de carteira não usam stop por design
+                if not q.get("stop") or q["stop"] <= 0:
+                    achado("vermelho", "regras", f"{nome}: posição SEM stop", f"semstop:{b['id']}:{m}")
+                elif q.get("preco") and q["preco"] < q["stop"]:
+                    achado("vermelho", "regras", f"{nome}: preço {q['preco']} abaixo do stop {q['stop']} e a posição segue aberta", f"furado:{b['id']}:{m}")
+                else:
+                    ok += 1
+            if q.get("trava") and not q.get("trava_ativa") and q.get("maxima") and q.get("trava_gatilho") and q["maxima"] >= q["trava_gatilho"]:
+                achado("vermelho", "regras", f"{nome}: a máxima {q['maxima']} passou do gatilho {q['trava_gatilho']:.6g} e a trava de lucro NÃO ativou",
+                       f"trava:{b['id']}:{m}")
+            elif q.get("trava"):
+                ok += 1
+            if rg.get("max_candles") and (q.get("candles") or 0) > int(rg["max_candles"]) + 1:
+                achado("amarelo", "regras", f"{nome}: {q['candles']} candles aberta (limite {rg['max_candles']})", f"tempo:{b['id']}:{m}")
+    # 3. execução (7 dias): stop com gap e peso das taxas
+    corte7 = (agora - timedelta(days=7)).isoformat()
+    for bid in sorted({o.get("bot") for o in ops if o.get("bot")}):
+        sem = [o for o in ops if o.get("bot") == bid and str(o.get("fechada") or "") >= corte7]
+        if not sem:
+            continue
+        gaps = [o for o in sem if "gap" in str(o.get("motivo") or "")]
+        if gaps:
+            achado("amarelo", "execução", f"{bid}: {len(gaps)} stop(s) executado(s) com gap em 7 dias (vendeu abaixo do stop)", f"gap:{bid}")
+        else:
+            ok += 1
+        tx = sum(float(o.get("taxas") or 0) for o in sem)
+        bruto = sum(float(o.get("pnl") or 0) + float(o.get("taxas") or 0) for o in sem)
+        if tx > 0 and bruto > 0 and tx > .5 * bruto:
+            achado("amarelo", "execução", f"{bid}: as taxas ({tx:.2f}) comeram {tx / bruto:.0%} do lucro bruto em 7 dias", f"taxas:{bid}")
+        elif tx > 0 and bruto <= 0 and tx > abs(bruto) * .5:
+            achado("amarelo", "execução", f"{bid}: taxas de {tx:.2f} USDT em 7 dias num resultado bruto de {bruto:+.2f}", f"taxas:{bid}")
+        else:
+            ok += 1
+    # 4. estatística (30 dias, por bot e setup) com margem de erro de 95%
+    corte30 = (agora - timedelta(days=30)).isoformat()
+    grupos: dict = {}
+    for o in ops:
+        if str(o.get("fechada") or "") >= corte30 and o.get("r") is not None:
+            st = o.get("setup") or (o.get("features") or {}).get("estrategia") or "tendencia"
+            grupos.setdefault((o.get("bot"), st), []).append(float(o["r"]))
+    linhas = []
+    for (bid, st), rs in sorted(grupos.items(), key=lambda x: (str(x[0][0]), str(x[0][1]))):
+        n = len(rs)
+        media = sum(rs) / n
+        dp = (sum((r - media) ** 2 for r in rs) / (n - 1)) ** .5 if n > 1 else 0.0
+        ic = 1.96 * dp / n ** .5 if n > 1 else float("nan")
+        acerto = sum(r > 0 for r in rs) / n
+        veredito = "poucos dados" if n < 30 else "NEGATIVO com confiança" if media + ic < 0 else "positivo com confiança" if media - ic > 0 else "inconclusivo"
+        linhas.append(f"| {bid} | {st} | {n} | {acerto:.0%} | {media:+.2f}R ± {ic:.2f} | {veredito} |")
+        if veredito == "NEGATIVO com confiança":
+            achado("amarelo", "estatística", f"{bid} · {st}: {media:+.2f}R ± {ic:.2f} em {n} operações (30 dias) — perde com confiança estatística", f"neg:{bid}:{st}")
+    sev = {"vermelho": 0, "amarelo": 1}
+    achados.sort(key=lambda a: sev[a["sev"]])
+    return {"achados": achados, "ok": ok, "tabela": linhas}
+
+
+def relatorio_texto(sala: dict, ops: list[dict], pedido: str = "", agora: datetime | None = None, anterior: list[str] | None = None) -> str:
     """Relatório de fechamento da Nina: compacto, completo e fácil de o Claude analisar (Markdown)."""
     agora = agora or datetime.now(BR)
     bots = sala.get("bots") or []
@@ -133,9 +240,24 @@ def relatorio_texto(sala: dict, ops: list[dict], pedido: str = "", agora: dateti
     tm = pr.get("termometro") or {}
     btc_p = next(iter((pr.get("precos") or {}).values()), None)
     btc_v = next(iter((pr.get("var24") or {}).values()), None)
-    L = [f"# Relatório da Nina · {agora:%d/%m/%Y %H:%M} (Brasília)", ""]
+    aud = auditar(sala, ops)
+    ac = aud["achados"]
+    nv, na = sum(a["sev"] == "vermelho" for a in ac), sum(a["sev"] == "amarelo" for a in ac)
+    L = [f"# Auditoria da Nina · {agora:%d/%m/%Y %H:%M} (Brasília)", "",
+         f"Versão do código nos bots: {', '.join(sorted({str(b.get('versao')) for b in bots if b.get('online')})) or '—'}", ""]
     if pedido.strip():
         L += ["## Pedido do Vitor", pedido.strip()[:2000], ""]
+    L += [f"## Achados · 🔴 {nv} corrigir · 🟡 {na} observar · 🟢 {aud['ok']} verificações ok"]
+    ant = set(anterior or [])
+    for a in ac:
+        L.append(f"- {'🔴' if a['sev'] == 'vermelho' else '🟡'} [{a['area']}] {a['txt']}" + (" 🆕" if anterior is not None and a["chave"] not in ant else ""))
+    if not ac:
+        L.append("- nada fora do esperado")
+    if anterior is not None:
+        resolvidos = ant - {a["chave"] for a in ac}
+        if resolvidos:
+            L.append(f"- ✅ resolvidos desde o último fechamento: {len(resolvidos)} ({', '.join(sorted(resolvidos))[:300]})")
+    L.append("")
     L += ["## Mercado",
           f"- Termômetro {tm.get('nota', '—')}/100 · {tm.get('rotulo', '—')} · {tm.get('moedas_em_alta', '?')} de {tm.get('moedas', '?')} moedas em alta",
           f"- BTC {_n(btc_p, 0)} USDT ({_n(btc_v, 1, True)}% 24h) · diário {str(pr.get('btc') or '—').lower()}",
@@ -177,6 +299,8 @@ def relatorio_texto(sala: dict, ops: list[dict], pedido: str = "", agora: dateti
             L.append(f"- {b['id']}: " + "; ".join(f"{str(r['simbolo']).split('/')[0]} {r.get('regras_ok')}/{r.get('regras_total')}"
                                                     + ("" if r.get("sinal_tendencia") else " (falta: " + ", ".join(FALTA.get(x, x) for x in (r.get("falhou") or [])[:3]) + ")")
                                                     for r in top))
+    L += ["", "## Estatística por setup (30 dias, margem de erro de 95%)"]
+    L += (["| bot | setup | ops | acerto | média | veredito |", "|---|---|---|---|---|---|"] + aud["tabela"]) if aud["tabela"] else ["- sem operações fechadas em 30 dias"]
     L += ["", "## Avisos e erros do log (24 h)"]
     av = [(b["id"], a) for b in on for a in b.get("avisos") or []]
     L += [f"- {i}: {a}" for i, a in av] or ["- nenhum"]
@@ -288,6 +412,7 @@ class Painel:
             d = dict(self.data)
         d["log"] = _tail(Path("logs/bot.log"), 40)
         d["avisos"] = _avisos(Path("logs/bot.log"))
+        d["versao"] = VERSAO
         diario = []
         for line in _tail(Path("logs/diario.jsonl"), 15):
             try:
@@ -356,15 +481,30 @@ class Painel:
     def relatorio(self, pedido: str = "") -> str:
         sala = json.loads(self.sala())
         ops = json.loads(self.historico()).get("operacoes") or []
-        return relatorio_texto(sala, ops, pedido)
+        return relatorio_texto(sala, ops, pedido, anterior=self._achados_anteriores())
+
+    def _achados_anteriores(self, pasta: Path = Path("relatorios")) -> list[str] | None:
+        hoje = f"{datetime.now(BR):%Y-%m-%d}"
+        arqs = sorted(x for x in pasta.glob("*.json") if x.stem < hoje) if pasta.exists() else []
+        try:
+            return json.loads(arqs[-1].read_text(encoding="utf-8")).get("chaves") if arqs else None
+        except (OSError, ValueError):
+            return None
+
+    def placar(self) -> dict:
+        aud = auditar(json.loads(self.sala()), json.loads(self.historico()).get("operacoes") or [])
+        return {"vermelho": sum(a["sev"] == "vermelho" for a in aud["achados"]), "amarelo": sum(a["sev"] == "amarelo" for a in aud["achados"]),
+                "ok": aud["ok"], "chaves": [a["chave"] for a in aud["achados"]], "achados": aud["achados"]}
 
     def salvar_relatorio(self, pasta: Path = Path("relatorios"), manter: int = 60) -> Path:
         """Fechamento do dia: guarda o relatório em relatorios/AAAA-MM-DD.md (mantém os últimos `manter`)."""
         pasta.mkdir(parents=True, exist_ok=True)
         arq = pasta / f"{datetime.now(BR):%Y-%m-%d}.md"
         arq.write_text(self.relatorio(), encoding="utf-8")
-        for velho in sorted(pasta.glob("*.md"))[:-manter]:
-            velho.unlink()
+        arq.with_suffix(".json").write_text(json.dumps(self.placar(), ensure_ascii=False, default=str), encoding="utf-8")
+        for ext in ("*.md", "*.json"):
+            for velho in sorted(pasta.glob(ext))[:-manter]:
+                velho.unlink()
         return arq
 
     def start(self) -> None:
@@ -445,6 +585,8 @@ class Painel:
 
 
 LW_JS = Path(__file__).with_name("static") / "lightweight-charts.js"   # TradingView Lightweight Charts (Apache 2.0)
+_V = (Path(__file__).with_name("versao.txt").read_text(encoding="utf-8").strip() if Path(__file__).with_name("versao.txt").exists() else "")
+VERSAO = "desenvolvimento" if (not _V or "$Format" in _V) else _V     # commit do código (preenchido pelo git archive)
 TRES_D = {f"/static/3d/{n}": Path(__file__).with_name("static") / "3d" / n      # Three.js r160 (MIT)
           for n in ("three.module.min.js", "RoundedBoxGeometry.js", "CSS2DRenderer.js", "OrbitControls.js")}
 

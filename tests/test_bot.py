@@ -1048,7 +1048,7 @@ def test_historico_junta_todos_os_bots(monkeypatch, tmp_path):
         assert e.code == 404
     sala = _j.loads(urllib.request.urlopen(base + "/api/sala", timeout=10).read())
     rel = urllib.request.urlopen(base + "/api/relatorio?pedido=teste", timeout=10).read().decode()
-    assert "Relatório da Nina" in rel and "teste" in rel and "aprendiz-4h" in rel
+    assert "Auditoria da Nina" in rel and "teste" in rel and "aprendiz-4h" in rel
     assert "dias" in _j.loads(urllib.request.urlopen(base + "/api/relatorios", timeout=5).read())
     try:
         urllib.request.urlopen(base + "/api/relatorio?dia=../config", timeout=5); assert False
@@ -1263,3 +1263,27 @@ def test_relatorio_da_nina():
                    "1.672,7700 → 1.700,1000", "trava de lucro", "BTC em alta", "BNB para taxas acabando"):
         assert trecho in txt, trecho
     assert "BTC/USDT [" not in txt                      # operação de 3 dias atrás não entra nas últimas 24 h
+
+
+def test_auditoria_acha_defeitos():
+    """A auditoria aponta: bot fora do ar, posição sem stop, trava que não ativou, excesso de posições,
+    versões diferentes, stop com gap e setup negativo com confiança estatística."""
+    from datetime import datetime, timedelta, timezone
+    from bot.painel import auditar
+    agora = datetime(2026, 11, 30, 21, 10, tzinfo=timezone.utc)
+    pos_ok = {"simbolo": "SOL/USDT", "entrada": 100, "preco": 104, "stop": 98, "trava": 105, "trava_gatilho": 105, "trava_ativa": False, "maxima": 104.5}
+    pos_bug = {"simbolo": "ETH/USDT", "entrada": 100, "preco": 103, "stop": 97, "trava": 105, "trava_gatilho": 105, "trava_ativa": False, "maxima": 106}
+    sala = {"bots": [
+        {"id": "principal", "online": True, "agora": agora.isoformat(), "versao": "abc", "regras": {"max_posicoes": 2},
+         "posicoes": [pos_ok, pos_bug, {"simbolo": "XRP/USDT", "entrada": 1, "preco": 1, "stop": None}], "avisos": []},
+        {"id": "aprendiz-4h", "online": True, "agora": (agora - timedelta(hours=1)).isoformat(), "versao": "xyz", "regras": {}, "posicoes": [], "avisos": []},
+        {"id": "aprendiz-1h", "online": False}]}
+    ops = [{"bot": "principal", "setup": "lateral", "r": -1.0 + (i % 3) * .05, "pnl": -1, "taxas": .1, "motivo": "stop (gap)" if i == 0 else "stop",
+            "fechada": (agora - timedelta(days=1, minutes=i)).isoformat()} for i in range(35)]
+    a = auditar(sala, ops, agora)
+    txt = " | ".join(x["txt"] for x in a["achados"])
+    for trecho in ("aprendiz-1h fora do ar", "não atualiza há 60 min", "3 posições abertas (máximo 2)", "XRP: posição SEM stop",
+                   "ETH: a máxima 106 passou do gatilho", "versões de código diferentes", "stop(s) executado(s) com gap", "perde com confiança"):
+        assert trecho in txt, trecho
+    assert "SOL" not in txt                                   # posição certa não vira achado
+    assert a["achados"][0]["sev"] == "vermelho" and a["ok"] > 0
