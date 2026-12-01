@@ -19,7 +19,7 @@ from .learn import checar_desvio, ler_diario, registrar
 from .notify import ping_health
 from .shadow import ShadowRange
 from .sleeve import TrendSleeve
-from .strategy import Position, Signal, entry_features, entry_signal, lateral_signal, manage_position, trava_preco
+from .strategy import Position, Signal, entry_features, entry_signal, lateral_signal, manage_position, motivo_stop, trava_preco
 
 log = logging.getLogger("bot")
 
@@ -150,7 +150,7 @@ class Trader:
     def _protect(self, sym: str, pos: Position) -> None:
         """Registra o stop. Se o preço já está abaixo dele, vende a mercado."""
         if self.broker.price(sym) <= pos.stop:
-            self._sell(sym, pos, pos.qty, "stop (preço já abaixo do stop)")
+            self._sell(sym, pos, pos.qty, motivo_stop(pos, self.cfg, "stop (preço já abaixo do stop)"))
             return
         pos.stop_order_id = self.broker.place_stop(sym, pos.qty, pos.stop)
 
@@ -186,8 +186,7 @@ class Trader:
         pos.proceeds += got
         pos.qty = 0
         pos.features["preco_saida"] = px
-        lock = trava_preco(pos, self.cfg)
-        motivo = "trava de lucro" if lock is not None and pos.stop >= lock * (1 - 1e-9) else "stop"
+        motivo = motivo_stop(pos, self.cfg)
         pos.reasons.append(motivo)
         log.info("STOP executado %s @ %.4f (%s)", sym, px, motivo)
         self._close(sym, pos, motivo)

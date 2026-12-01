@@ -111,7 +111,7 @@ def fechou(cfg: dict, simbolo: str, setup: str, entrada: float, saida: float | N
         icone, rotulo = "➖", "EMPATE"
     titulo = SETUPS.get(setup, (setup, ""))[0]
     m = (motivo or "").lower()
-    saiu = ("na trava de lucro" if "trava" in m else "no alvo" if "alvo" in m else "no stop" if "stop" in m else "por tempo" if "tempo" in m
+    saiu = ("na trava de lucro" if "trava" in m else "no stop móvel, no lucro" if "stop móvel" in m else "no alvo" if "alvo" in m else "no stop" if "stop" in m else "por tempo" if "tempo" in m
             else "na volta à média" if "média" in m else escape(motivo or "—"))
     linhas = [f"{icone} <b>{rotulo} {moeda}  {sinal(pnl)} USDT</b>  ({sinal(r_mult)}R)",
               f"<i>{escape(nome_bot(cfg))}</i>",

@@ -21,7 +21,7 @@ exploracao:
     - rompimento
     - reversao_rsi
     - padrao_suporte
-    - pullback_livre
+    # pullback_livre DESLIGADO na Duda (01/12/2026): −0,63R ± 0,26 em 54 operações ao vivo (auditoria da Nina)
 
 # 1h fica com alvo de 2x o risco: no teste de 29/11/2026 (seção 30) o alvo de 3R não ganhou no 1h.
 risk:

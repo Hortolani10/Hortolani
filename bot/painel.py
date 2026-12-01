@@ -215,6 +215,10 @@ def auditar(sala: dict, ops: list[dict], agora: datetime | None = None) -> dict:
         if str(o.get("fechada") or "") >= corte30 and o.get("r") is not None:
             st = o.get("setup") or (o.get("features") or {}).get("estrategia") or "tendencia"
             grupos.setdefault((o.get("bot"), st), []).append(float(o["r"]))
+    ativos = {}
+    for b in on:
+        rg = b.get("regras") or {}
+        ativos[b["id"]] = set(rg.get("setups") or []) | ({"tendencia"} if not rg.get("setups") else set()) | ({"lateral"} if rg.get("lateral") else set())
     linhas = []
     for (bid, st), rs in sorted(grupos.items(), key=lambda x: (str(x[0][0]), str(x[0][1]))):
         n = len(rs)
@@ -223,8 +227,9 @@ def auditar(sala: dict, ops: list[dict], agora: datetime | None = None) -> dict:
         ic = 1.96 * dp / n ** .5 if n > 1 else float("nan")
         acerto = sum(r > 0 for r in rs) / n
         veredito = "poucos dados" if n < 30 else "NEGATIVO com confiança" if media + ic < 0 else "positivo com confiança" if media - ic > 0 else "inconclusivo"
-        linhas.append(f"| {bid} | {st} | {n} | {acerto:.0%} | {media:+.2f}R ± {ic:.2f} | {veredito} |")
-        if veredito == "NEGATIVO com confiança":
+        ligado = bid not in ativos or st in ativos[bid] or st in ("capitulacao", "rotacao", "donchian")
+        linhas.append(f"| {bid} | {st} | {n} | {acerto:.0%} | {media:+.2f}R ± {ic:.2f} | {veredito}{'' if ligado else ' (já desligado)'} |")
+        if veredito == "NEGATIVO com confiança" and ligado:
             achado("amarelo", "estatística", f"{bid} · {st}: {media:+.2f}R ± {ic:.2f} em {n} operações (30 dias) — perde com confiança estatística", f"neg:{bid}:{st}")
     sev = {"vermelho": 0, "amarelo": 1}
     achados.sort(key=lambda a: sev[a["sev"]])
@@ -382,7 +387,7 @@ class Painel:
                     continue
                 f = j.get("features") or {}
                 out.append({"bot": self.nome, "origem": j.get("origem"), "simbolo": j.get("simbolo"),
-                            "aberta": j.get("aberta"), "fechada": j.get("fechada"), "entrada": j.get("entrada"),
+                            "aberta": j.get("aberta"), "fechada": j.get("fechada"), "entrada": j.get("entrada"), "saida": j.get("saida"),
                             "pnl": j.get("pnl"), "r": j.get("r"), "motivo": j.get("motivo"), "taxas": j.get("taxas"),
                             "setup": f.get("estrategia") or ("cofre" if str(j.get("origem", "")).endswith("-tendencia") else "tendencia"),
                             "tf": f.get("tf"), "termometro": f.get("termometro"), "padroes": f.get("padroes") or []})

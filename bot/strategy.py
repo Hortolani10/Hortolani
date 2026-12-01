@@ -223,6 +223,14 @@ class Action:
     reason: str = ""
 
 
+def motivo_stop(pos, cfg: dict, padrao: str = "stop") -> str:
+    """Nome da saída pelo stop: 'trava de lucro' (stop na trava), 'stop móvel (no lucro)' (acima dela) ou o padrão."""
+    lock = trava_preco(pos, cfg)
+    if lock is not None and pos.stop >= lock * (1 - 1e-9):
+        return "trava de lucro" if pos.stop <= lock * (1 + 1e-6) else "stop móvel (no lucro)"
+    return padrao
+
+
 def trava_preco(pos, cfg: dict) -> float | None:
     """Preço da trava de lucro (risk.trava_gatilho / trava_lucro), ou None se desligada ou setup lateral."""
     r = cfg.get("risk") or {}
@@ -250,7 +258,7 @@ def manage_position(pos: Position, candle: pd.Series, trend: str, cfg: dict) -> 
 
     if l <= pos.stop:
         px = min(o, pos.stop)
-        actions.append(Action("sell", pos.qty, px, "stop"))
+        actions.append(Action("sell", pos.qty, px, motivo_stop(pos, cfg)))
         pos.qty = 0.0
         return actions
 

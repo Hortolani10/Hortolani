@@ -1274,7 +1274,7 @@ def test_auditoria_acha_defeitos():
     pos_ok = {"simbolo": "SOL/USDT", "entrada": 100, "preco": 104, "stop": 98, "trava": 105, "trava_gatilho": 105, "trava_ativa": False, "maxima": 104.5}
     pos_bug = {"simbolo": "ETH/USDT", "entrada": 100, "preco": 103, "stop": 97, "trava": 105, "trava_gatilho": 105, "trava_ativa": False, "maxima": 106}
     sala = {"bots": [
-        {"id": "principal", "online": True, "agora": agora.isoformat(), "versao": "abc", "regras": {"max_posicoes": 2},
+        {"id": "principal", "online": True, "agora": agora.isoformat(), "versao": "abc", "regras": {"max_posicoes": 2, "lateral": 0.5},
          "posicoes": [pos_ok, pos_bug, {"simbolo": "XRP/USDT", "entrada": 1, "preco": 1, "stop": None}], "avisos": []},
         {"id": "aprendiz-4h", "online": True, "agora": (agora - timedelta(hours=1)).isoformat(), "versao": "xyz", "regras": {}, "posicoes": [], "avisos": []},
         {"id": "aprendiz-1h", "online": False}]}
@@ -1287,3 +1287,15 @@ def test_auditoria_acha_defeitos():
         assert trecho in txt, trecho
     assert "SOL" not in txt                                   # posição certa não vira achado
     assert a["achados"][0]["sev"] == "vermelho" and a["ok"] > 0
+
+
+def test_motivo_da_saida_pelo_stop():
+    """Stop na trava = 'trava de lucro'; acima dela = 'stop móvel (no lucro)'; abaixo = 'stop'."""
+    import copy
+    from bot.strategy import Position, motivo_stop
+    c = {"risk": {"trava_gatilho": 0.05, "trava_lucro": 0.05}}
+    mk = lambda stop: Position("SOL/USDT", 1.0, 100.0, stop, 5.0, "2026-12-01", strategy="tendencia")
+    assert motivo_stop(mk(105.0), c) == "trava de lucro"
+    assert motivo_stop(mk(110.0), c) == "stop móvel (no lucro)"
+    assert motivo_stop(mk(97.0), c) == "stop"
+    assert motivo_stop(mk(97.0), {"risk": {}}, "stop (gap)") == "stop (gap)"
