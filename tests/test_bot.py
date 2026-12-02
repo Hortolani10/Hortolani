@@ -1276,14 +1276,15 @@ def test_auditoria_acha_defeitos():
     sala = {"bots": [
         {"id": "principal", "online": True, "agora": agora.isoformat(), "versao": "abc", "regras": {"max_posicoes": 2, "lateral": 0.5},
          "posicoes": [pos_ok, pos_bug, {"simbolo": "XRP/USDT", "entrada": 1, "preco": 1, "stop": None}], "avisos": []},
-        {"id": "aprendiz-4h", "online": True, "agora": (agora - timedelta(hours=1)).isoformat(), "versao": "xyz", "regras": {}, "posicoes": [], "avisos": []},
+        {"id": "aprendiz-4h", "online": True, "agora": (agora - timedelta(hours=1)).isoformat(), "versao": "xyz", "regras": {"setups": ["rompimento"]},
+         "posicoes": [{"simbolo": "ADA/USDT", "estrategia": "pullback_livre", "entrada": 1, "preco": 1, "stop": .9}], "avisos": []},
         {"id": "aprendiz-1h", "online": False}]}
     ops = [{"bot": "principal", "setup": "lateral", "r": -1.0 + (i % 3) * .05, "pnl": -1, "taxas": .1, "motivo": "stop (gap)" if i == 0 else "stop",
             "fechada": (agora - timedelta(days=1, minutes=i)).isoformat()} for i in range(35)]
     a = auditar(sala, ops, agora)
     txt = " | ".join(x["txt"] for x in a["achados"])
     for trecho in ("aprendiz-1h fora do ar", "não atualiza há 60 min", "3 posições abertas (máximo 2)", "XRP: posição SEM stop",
-                   "ETH: a máxima 106 passou do gatilho", "versões de código diferentes", "stop(s) executado(s) com gap", "perde com confiança"):
+                   "ETH: a máxima 106 passou do gatilho", "versões de código diferentes", "'pullback_livre', que está DESLIGADO", "stop(s) executado(s) com gap", "perde com confiança"):
         assert trecho in txt, trecho
     assert "SOL" not in txt                                   # posição certa não vira achado
     assert a["achados"][0]["sev"] == "vermelho" and a["ok"] > 0

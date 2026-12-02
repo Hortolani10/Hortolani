@@ -187,6 +187,10 @@ def auditar(sala: dict, ops: list[dict], agora: datetime | None = None) -> dict:
                        f"trava:{b['id']}:{m}")
             elif q.get("trava"):
                 ok += 1
+            st = q.get("estrategia")
+            if rg.get("setups") and st and st not in rg["setups"] and st not in ("lateral", "tendencia"):
+                achado("amarelo", "regras", f"{nome}: posição do setup '{st}', que está DESLIGADO neste bot (se abriu depois da "
+                       "atualização, é defeito; se abriu antes, some quando fechar)", f"desligado:{b['id']}:{m}")
             if rg.get("max_candles") and (q.get("candles") or 0) > int(rg["max_candles"]) + 1:
                 achado("amarelo", "regras", f"{nome}: {q['candles']} candles aberta (limite {rg['max_candles']})", f"tempo:{b['id']}:{m}")
     # 3. execução (7 dias): stop com gap e peso das taxas
