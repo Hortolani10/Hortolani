@@ -51,6 +51,14 @@ def _mask(df: pd.DataFrame, nome: str, cfg: dict) -> pd.Series:
     raise ValueError(f"setup desconhecido: {nome}")
 
 
+def _filtro_btc(df: pd.DataFrame, nome: str, cfg: dict) -> pd.Series | None:
+    """Opcional (exploracao.filtro_btc: lista de setups): só compra com o BTC fora de queda no diário."""
+    lista = (cfg.get("exploracao") or {}).get("filtro_btc") or []
+    if nome in lista and "btc_trend" in df.columns:
+        return df["btc_trend"] != "BAIXA"
+    return None
+
+
 def ativos(cfg: dict) -> list[str]:
     ex = cfg.get("exploracao") or {}
     if not ex.get("enabled"):
@@ -64,6 +72,9 @@ def mascaras(df: pd.DataFrame, cfg: dict) -> dict[str, np.ndarray]:
     for nome in ativos(cfg):
         m = _mask(df, nome, cfg).fillna(False).to_numpy(dtype=bool).copy()
         m[:30 if nome == "capitulacao" else 60] = False  # aquecimento dos indicadores
+        f = _filtro_btc(df, nome, cfg)
+        if f is not None:
+            m &= f.fillna(False).to_numpy(dtype=bool)
         out[nome] = m
     return out
 

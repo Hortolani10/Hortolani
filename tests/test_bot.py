@@ -1073,6 +1073,22 @@ def test_setup_capitulacao(cfg):
     assert mascaras(df, cfg)["capitulacao"].sum() == 0
 
 
+
+def test_filtro_btc_so_nos_setups_listados(cfg):
+    import pandas as pd
+    from bot.exploracao import mascaras
+    n = 60
+    c = [100.0] * n
+    c[50] = 88.0
+    df = pd.DataFrame({"close": c, "open": c, "rsi": [50.0] * n, "btc_trend": ["BAIXA"] * n})
+    df.loc[50, "rsi"] = 18.0
+    cfg["exploracao"] = {"enabled": True, "setups": ["capitulacao"], "capitulacao_queda": 0.10, "capitulacao_rsi": 25}
+    assert mascaras(df, cfg)["capitulacao"].sum() == 1          # sem a lista: não filtra
+    cfg["exploracao"]["filtro_btc"] = ["capitulacao"]
+    assert mascaras(df, cfg)["capitulacao"].sum() == 0          # BTC em queda: barra
+    df["btc_trend"] = "LATERAL"
+    assert mascaras(df, cfg)["capitulacao"].sum() == 1          # BTC fora de queda: libera
+
 def test_config_capitulacao_so_paper_e_sem_tendencia():
     from bot.__main__ import load_config
     c = load_config(str(ROOT / "config_aprendiz_capitulacao.yaml"))
