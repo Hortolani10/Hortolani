@@ -785,6 +785,29 @@ no mercado de agora ela é quase a única coisa que opera e ajudou um pouco. Mei
 do risco — melhor nos 6 anos, igual nos 12 meses e com queda menor. Desligar de vez rende mais em 6 anos, mas o Max quase
 para de operar em mercado de queda; reavaliar na revisão mensal.
 
+## 33. Aprendizes: filtro do BTC contra falso rompimento (03/dez/2026)
+
+Auditoria de 02/12: no dia 01/12, depois de um pulo de +4% do BTC, a Lia e o Nico compraram rompimentos em ETH, SOL, XRP e ADA
+ao mesmo tempo, e todos foram para −3% a −6%. Com o BTC em BAIXA no diário, o rompimento era o pior setup ligado nos aprendizes
+(30 dias: Lia −0,62R, Nico −0,58R, Duda −0,30R). Teste: `exploracao.filtro_btc` = setups que só compram com o BTC fora de queda
+(na tendência do bot: diário na Lia e no Nico, 4h na Duda). Simulação com dados reais da Binance:
+
+| Bot | Variante | Histórico | 12 meses | 3 meses | 1 mês |
+|---|---|---|---|---|---|
+| Lia 4h | sem filtro | +122,4% | −13,0% | −23,9% | −18,7% (103 ops) |
+| | **só rompimento (ADOTADO)** | +117,8% | **−10,5%** | **−20,9%** | **−15,7% (97 ops)** |
+| | todos | +109,5% | −22,0% | −19,6% | −14,4% (67 ops) |
+| Nico 2h | sem filtro | −85,7% | −65,9% | −22,8% | −20,7% (177 ops) |
+| | só rompimento | −85,8% | −69,4% | −21,6% | −19,3% (178 ops) |
+| | **todos (ADOTADO)** | **−76,9%** | **−27,7%** | **−16,6%** | **−12,9% (103 ops)** |
+| Duda 1h | sem filtro | −89,3% | −60,8% | −35,5% | −25,5% (243 ops) |
+| | **só rompimento (ADOTADO)** | −91,3% | **−60,2%** | **−32,1%** | **−16,7% (206 ops)** |
+| | todos | −78,7% | −36,7% | −15,9% | 0% (0 ops) |
+
+Leitura: o filtro só no rompimento melhora os 12m/3m/1m da Lia e da Duda quase sem tirar movimento. No Nico, filtrar tudo
+melhora todos os períodos e ainda deixa ~100 operações/mês. Na Duda, filtrar tudo zeraria o último mês (o BTC no 4h ficou em
+queda o mês todo): rejeitado, porque o aprendiz precisa operar para gerar dados. Reavaliar na auditoria com 30+ operações.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra

@@ -22,6 +22,7 @@ exploracao:
     - reversao_rsi
     - padrao_suporte
     - pullback_livre
+  filtro_btc: [velao_volume, rompimento, reversao_rsi, padrao_suporte, pullback_livre]  # 03/12/2026: tudo só com o BTC fora de queda (PESQUISA §33)
 
 # stop nunca a menos de 1,6% da entrada: em moedas paradas (TRX, BTC) a taxa comia metade do risco (seção 31)
 risk:

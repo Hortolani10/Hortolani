@@ -36,6 +36,7 @@ exploracao:
     - padrao_suporte        # engolfo de alta ou martelo perto do suporte
     # divergencia DESLIGADA (nov/2026): a pior no histórico de 6 anos e na prática (−1,03R, acerto 7%)
     - pullback_livre        # pullback na EMA21 sem exigir tendência/BTC
+  filtro_btc: [rompimento]  # 03/12/2026: rompimento só com o BTC fora de queda (PESQUISA §33)
 
 risk:
   risk_per_trade: 0.005     # 0,5% por operação: muitas operações pequenas
