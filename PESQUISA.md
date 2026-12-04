@@ -808,6 +808,23 @@ Leitura: o filtro só no rompimento melhora os 12m/3m/1m da Lia e da Duda quase 
 melhora todos os períodos e ainda deixa ~100 operações/mês. Na Duda, filtrar tudo zeraria o último mês (o BTC no 4h ficou em
 queda o mês todo): rejeitado, porque o aprendiz precisa operar para gerar dados. Reavaliar na auditoria com 30+ operações.
 
+## 34. Duda: reversão de RSI desligada (04/dez/2026)
+
+Auditoria de 03/12 (dia de −11,7% do BTC): na Duda, `reversao_rsi` deu **−0,45R ± 0,18 em 115 operações** em 30 dias —
+negativo com confiança estatística. Ela comprava cada repique do RSI no meio da queda ("faca caindo"). Simulação com dados reais
+(já com o filtro do BTC no rompimento):
+
+| Variante | Histórico | 12 meses | 3 meses | 1 mês |
+|---|---|---|---|---|
+| Duda atual | −91,5% (4100 ops) | −64,0% | −37,3% | −22,8% (208 ops) |
+| **Duda sem reversao_rsi (ADOTADO)** | **−82,7% (4529 ops)** | **−57,0%** | **−29,7%** | **−13,4% (184 ops)** |
+| Duda com reversao_rsi só com BTC fora de queda | −91,5% | −57,8% | −32,4% | −13,4% |
+| Nico atual | −75,8% | −27,5% | −19,4% | −12,8% (97 ops) |
+| Nico sem reversao_rsi | −68,6% | −28,2% | −19,9% | −13,3% |
+
+Leitura: na Duda, tirar a reversão é melhor nos quatro períodos e a quantidade de operações quase não cai (os outros setups ocupam
+as vagas). No Nico não há diferença consistente e o ao vivo é inconclusivo (−0,05R ± 0,35 em 42): fica como está.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
