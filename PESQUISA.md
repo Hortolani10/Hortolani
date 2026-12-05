@@ -841,6 +841,20 @@ mesmo minuto. Simulação (1h, dados reais, já sem reversao_rsi e com filtro do
 Leitura: no gráfico de 1h o padrão de suporte é ruído e perde em todos os períodos; sem ele a Duda melhora muito e continua operando
 (velão de volume e rompimento; ~50 operações no último mês de queda, bem mais em mercado normal). Limitar a 3 posições ajuda pouco.
 
+## 36. Freio de pânico nos aprendizes: não adotado (05/dez/2026)
+
+Ideia: com o BTC caindo X% em 24 h, os aprendizes não abrem compra nova (a capitulação fica de fora). Programado como
+`exploracao.freio_panico` (desligado). Simulação com dados reais:
+
+| Bot | Variante | Histórico | 12 meses | 3 meses | 1 mês |
+|---|---|---|---|---|---|
+| Duda 1h | sem freio / 5% / 7% / 10% | −17,6 / −18,5 / −16,4 / −16,2% | −18,3 / −19,6 / −18,6 / −18,5% | −0,6 / −1,8 / −0,9 / −0,8% | +0,9 / −0,7 / +0,6 / +0,7% |
+| Nico 2h | sem freio / 5% / 7% / 10% | −76,3 / −76,6 / −77,1 / −77,0% | −27,8 / −28,5 / −28,5 / −27,8% | −18,4 / −19,5 / −19,8 / −18,4% | −14,7 / −15,7 / −14,9 / −14,7% |
+| Lia 4h | sem freio / 5% / 7% / 10% | +112,2 / +112,4 / +120,4 / +108,9% | −14,3 / −9,0 / −17,6 / −16,6% | −27,8 / −26,9 / −25,9 / −27,7% | −17,2 / −15,6 / −15,4 / −17,2% |
+
+Leitura: no Nico e na Duda o freio não ajuda (os filtros do BTC e os setups já desligados tiram quase todas as compras do tombo).
+Na Lia o 5% sai um pouco melhor, mas o 7% piora os 12 meses: sem padrão consistente, é ruído. Fica desligado.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
