@@ -66,6 +66,15 @@ def ativos(cfg: dict) -> list[str]:
     return [s for s in ex.get("setups", list(DESCRICAO)) if s in DESCRICAO]
 
 
+def _freio_panico(df: pd.DataFrame, nome: str, cfg: dict) -> np.ndarray | None:
+    """Opcional (exploracao.freio_panico: queda do BTC em 24 h, ex. 0.07): no meio de um tombo do BTC
+    não abre compra nova. A capitulação fica de fora: comprar o pânico é o papel dela."""
+    lim = (cfg.get("exploracao") or {}).get("freio_panico")
+    if not lim or nome == "capitulacao" or "btc_var24" not in df.columns:
+        return None
+    return ~(df["btc_var24"] <= -float(lim)).to_numpy(dtype=bool)
+
+
 def mascaras(df: pd.DataFrame, cfg: dict) -> dict[str, np.ndarray]:
     """Setup -> vetor booleano (candle a candle). Vazio se a exploração estiver desligada."""
     out = {}
@@ -75,6 +84,9 @@ def mascaras(df: pd.DataFrame, cfg: dict) -> dict[str, np.ndarray]:
         f = _filtro_btc(df, nome, cfg)
         if f is not None:
             m &= f.fillna(False).to_numpy(dtype=bool)
+        freio = _freio_panico(df, nome, cfg)
+        if freio is not None:
+            m &= freio
         out[nome] = m
     return out
 

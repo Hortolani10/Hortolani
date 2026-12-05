@@ -1089,6 +1089,28 @@ def test_filtro_btc_so_nos_setups_listados(cfg):
     df["btc_trend"] = "LATERAL"
     assert mascaras(df, cfg)["capitulacao"].sum() == 1          # BTC fora de queda: libera
 
+
+def test_freio_panico_poupa_a_capitulacao(cfg):
+    import pandas as pd
+    from bot.data import attach_btc_trend
+    from bot.exploracao import mascaras
+    n = 80
+    h = 3_600_000
+    btc = pd.DataFrame({"close_ts": [i * h for i in range(n)], "trend": ["BAIXA"] * n,
+                        "close": [100.0] * 60 + [85.0] * 20})          # tombo de 15% na hora 60
+    c = [100.0] * n
+    c[70] = 88.0
+    df = pd.DataFrame({"close_ts": [i * h for i in range(n)], "close": c, "open": c, "rsi": [50.0] * n})
+    df.loc[70, "rsi"] = 18.0
+    df = attach_btc_trend(df, btc)
+    assert abs(df["btc_var24"].iat[70] + 0.15) < 1e-9 and abs(df["btc_var24"].iat[50]) < 1e-9
+    cfg["exploracao"] = {"enabled": True, "setups": ["capitulacao"], "capitulacao_queda": 0.10,
+                         "capitulacao_rsi": 25, "freio_panico": 0.07}
+    assert mascaras(df, cfg)["capitulacao"].sum() == 1               # capitulação não freia
+    from bot import exploracao
+    freio = exploracao._freio_panico(df, "rompimento", cfg)
+    assert not freio[70] and freio[50]                               # os outros setups param no tombo
+
 def test_config_capitulacao_so_paper_e_sem_tendencia():
     from bot.__main__ import load_config
     c = load_config(str(ROOT / "config_aprendiz_capitulacao.yaml"))

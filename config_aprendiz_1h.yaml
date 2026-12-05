@@ -20,7 +20,7 @@ exploracao:
     - velao_volume
     - rompimento
     # reversao_rsi DESLIGADO na Duda (04/12/2026): −0,45R ± 0,18 em 115 operações ao vivo e pior em todos os períodos (PESQUISA §34)
-    - padrao_suporte
+    # padrao_suporte DESLIGADO na Duda (05/12/2026): −0,27R ± 0,25 em 90 operações ao vivo; sem ele o 1h melhora em todos os períodos (PESQUISA §35)
     # pullback_livre DESLIGADO na Duda (01/12/2026): −0,63R ± 0,26 em 54 operações ao vivo (auditoria da Nina)
   filtro_btc: [rompimento]  # 03/12/2026: rompimento só com o BTC fora de queda no 4h (PESQUISA §33)
 

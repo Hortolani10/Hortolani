@@ -73,8 +73,12 @@ def prepare(entry_df: pd.DataFrame, trend_df: pd.DataFrame, cfg: dict) -> pd.Dat
 
 def attach_btc_trend(df: pd.DataFrame, btc: pd.DataFrame) -> pd.DataFrame:
     """Anexa a tendência do BTC (já calculada por prepare) a outro par, sem look-ahead."""
-    b = btc[["close_ts", "trend"]].rename(columns={"trend": "btc_trend"}).sort_values("close_ts")
-    out = pd.merge_asof(df.drop(columns=["btc_trend"], errors="ignore").sort_values("close_ts"), b,
+    b = btc[["close_ts", "trend", "close"]].rename(columns={"trend": "btc_trend"}).sort_values("close_ts")
+    antes = pd.merge_asof(pd.DataFrame({"close_ts": b["close_ts"] - 86_400_000}), b[["close_ts", "close"]],
+                          on="close_ts", direction="backward")["close"].to_numpy()
+    b["btc_var24"] = b["close"].to_numpy() / antes - 1          # variação do BTC nas últimas 24 h
+    b = b.drop(columns=["close"])
+    out = pd.merge_asof(df.drop(columns=["btc_trend", "btc_var24"], errors="ignore").sort_values("close_ts"), b,
                         on="close_ts", direction="backward")
     out["btc_trend"] = out["btc_trend"].fillna("SEM_DADOS")
     return out.reset_index(drop=True)

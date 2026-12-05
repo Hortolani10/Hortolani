@@ -825,6 +825,22 @@ negativo com confiança estatística. Ela comprava cada repique do RSI no meio d
 Leitura: na Duda, tirar a reversão é melhor nos quatro períodos e a quantidade de operações quase não cai (os outros setups ocupam
 as vagas). No Nico não há diferença consistente e o ao vivo é inconclusivo (−0,05R ± 0,35 em 42): fica como está.
 
+## 35. Duda: padrão de suporte desligado (05/dez/2026)
+
+Auditoria de 04/12 (BTC −15% em 24 h, −26% em 2 dias): sem a reversão de RSI, o `padrao_suporte` virou a "faca caindo" da Duda —
+8 stops em 24 h e **−0,27R ± 0,25 em 90 operações** (30 dias, negativo com confiança). Ela também abriu 6 posições do mesmo setup no
+mesmo minuto. Simulação (1h, dados reais, já sem reversao_rsi e com filtro do BTC no rompimento):
+
+| Duda | Histórico | 12 meses | 3 meses | 1 mês |
+|---|---|---|---|---|
+| Atual (velão + rompimento + padrão de suporte) | −91,5% (4377 ops) | −58,3% | −31,1% | −17,5% (179 ops) |
+| Padrão de suporte só com BTC fora de queda | −81,5% | −43,3% | −18,5% | +0,9% (50 ops) |
+| **Sem padrão de suporte (ADOTADO)** | **−17,6% (5926 ops)** | **−18,3%** | **−0,6%** | **+0,9% (50 ops)** |
+| Atual com no máximo 3 posições | −84,5% | −55,8% | −26,5% | −14,7% |
+
+Leitura: no gráfico de 1h o padrão de suporte é ruído e perde em todos os períodos; sem ele a Duda melhora muito e continua operando
+(velão de volume e rompimento; ~50 operações no último mês de queda, bem mais em mercado normal). Limitar a 3 posições ajuda pouco.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
