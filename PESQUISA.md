@@ -869,7 +869,15 @@ As 10 novas: NEAR, FIL, ETC, AAVE, HBAR, APT, ARB, OP, INJ, SUI (as mesmas da Br
 2 posições e 1% por operação; só há mais moedas para escolher. Ressalvas honestas: (1) viés de sobrevivência — as moedas foram
 escolhidas hoje; (2) parte do ganho veio de SUI (+52,8) e APT (+42,8), enquanto NEAR (−34) e OP (−54,8) perderam. Mesmo assim, 26
 ganhou nos quatro períodos sem aumentar a queda. Com 46 (moedas menores/memecoins) piorou: mais moedas não é sempre melhor.
-Aprendizes ficam com 16 (na Lia, 26 piorou 3 anos e 12 meses); Rafa e Bia fixadas nas 16 em que o método foi testado.
+Confirmação com o histórico completo (cada moeda desde que entrou na Binance, BTC/ETH desde 2017):
+
+| Max | Desde 2017 (queda máx.) | Só 2017–2020 (inclui a queda de 2018) |
+|---|---|---|
+| 16 moedas | +34,0% (10,5%) | −6,9% (10,3%) |
+| **26 moedas** | **+51,2% (10,6%)** | **−5,8% (9,8%)** |
+| 46 moedas | +14,2% (11,8%) | −4,8% (9,2%) |
+
+26 ganhou nos cinco recortes; na queda de 2018 perdeu menos que 16. Aprendizes ficam com 16 (na Lia, 26 piorou 3 anos e 12 meses); Rafa e Bia fixadas nas 16 em que o método foi testado.
 
 ## Conclusões honestas
 
