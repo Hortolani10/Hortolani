@@ -24,3 +24,22 @@ painel:
 telegram:
   comandos: false
   avisos: true
+
+# Fica nas 16 moedas em que o método foi testado (o principal passou para 26 em 06/12/2026)
+symbols:
+  - BTC/USDT
+  - ETH/USDT
+  - BNB/USDT
+  - SOL/USDT
+  - XRP/USDT
+  - ADA/USDT
+  - LTC/USDT
+  - LINK/USDT
+  - DOGE/USDT
+  - AVAX/USDT
+  - DOT/USDT
+  - TRX/USDT
+  - ATOM/USDT
+  - UNI/USDT
+  - BCH/USDT
+  - XLM/USDT

@@ -30,6 +30,17 @@ symbols:
   - UNI/USDT
   - BCH/USDT
   - XLM/USDT
+  # +10 moedas (06/12/2026): melhor nos 4 períodos com a mesma queda máxima (PESQUISA §37)
+  - NEAR/USDT
+  - FIL/USDT
+  - ETC/USDT
+  - AAVE/USDT
+  - HBAR/USDT
+  - APT/USDT
+  - ARB/USDT
+  - OP/USDT
+  - INJ/USDT
+  - SUI/USDT
 
 timeframes:
   trend: 1d            # tempo gráfico maior: define a tendência (só compra a favor dela)

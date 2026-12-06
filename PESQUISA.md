@@ -855,6 +855,22 @@ Ideia: com o BTC caindo X% em 24 h, os aprendizes não abrem compra nova (a capi
 Leitura: no Nico e na Duda o freio não ajuda (os filtros do BTC e os setups já desligados tiram quase todas as compras do tombo).
 Na Lia o 5% sai um pouco melhor, mas o 7% piora os 12 meses: sem padrão consistente, é ruído. Fica desligado.
 
+## 37. Max: de 16 para 26 moedas (06/dez/2026)
+
+Pergunta do Vitor: dá para aumentar o leque de moedas? Simulação do principal (regras atuais, dados reais desde 2020):
+
+| Max | Histórico (queda máx.) | 3 anos | 12 meses | 3 meses |
+|---|---|---|---|---|
+| 16 moedas (antes) | +27,5% (10,5%) · 405 ops | +24,3% (7,4%) | +0,3% | +1,0% |
+| **26 moedas (ADOTADO)** | **+46,1% (10,5%) · 520 ops** | **+32,5% (8,1%)** | **+2,5%** | **+3,2%** |
+| 46 moedas (+SHIB, PEPE, TON, RENDER, FET, TAO...) | +13,5% (11,7%) | +18,2% (7,9%) | −0,3% (4,9%) | +1,1% (4,9%) |
+
+As 10 novas: NEAR, FIL, ETC, AAVE, HBAR, APT, ARB, OP, INJ, SUI (as mesmas da Brava). O risco não aumenta: continua no máximo
+2 posições e 1% por operação; só há mais moedas para escolher. Ressalvas honestas: (1) viés de sobrevivência — as moedas foram
+escolhidas hoje; (2) parte do ganho veio de SUI (+52,8) e APT (+42,8), enquanto NEAR (−34) e OP (−54,8) perderam. Mesmo assim, 26
+ganhou nos quatro períodos sem aumentar a queda. Com 46 (moedas menores/memecoins) piorou: mais moedas não é sempre melhor.
+Aprendizes ficam com 16 (na Lia, 26 piorou 3 anos e 12 meses); Rafa e Bia fixadas nas 16 em que o método foi testado.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
