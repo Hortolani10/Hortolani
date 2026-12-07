@@ -1,0 +1,20 @@
+# "Max de treino" — o MESMO Max, mas na TESTNET da Binance (ordens de verdade, dinheiro de mentira).
+# Critério 3 do PLANO_DINHEIRO_REAL.md. Fica DESLIGADO até você criar as chaves da testnet (docs/TESTNET.md):
+# no servidor, ponha no .env  TESTNET_API_KEY, TESTNET_API_SECRET  e  COMPOSE_PROFILES=testnet  e atualize.
+# Painel: http://localhost:8774
+herda: config.yaml
+instancia: max-testnet
+testnet: true               # NUNCA mude para false aqui: este bot é só de treino
+
+painel:
+  nome: Max de treino (testnet)
+  port: 8774
+  abrir_navegador: false
+  outros: null              # a Central e a Nina ficam só no bot principal
+
+telegram:
+  comandos: false           # só o bot principal responde /status e /radar
+  avisos: true
+
+secretaria:
+  enabled: false

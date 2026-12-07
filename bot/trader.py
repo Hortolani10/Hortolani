@@ -819,7 +819,8 @@ class Trader:
             except Exception:
                 ok = False
                 log.exception("erro no ciclo principal")
-            ping_health(fail=not ok)          # sinal de vida: se parar de chegar, o healthchecks avisa você
+            if not self.cfg.get("instancia"):   # só o principal: se os outros também pingassem, um bot parado passaria batido
+                ping_health(fail=not ok)          # sinal de vida: se parar de chegar, o healthchecks avisa você
             self._sleep_listening(self.cfg["loop"]["poll_seconds"])
 
     def _refresh_painel(self) -> None:

@@ -125,6 +125,24 @@ services:
   # 12 meses mesmo só com os setups que sobraram). Cumpriu o papel: provou que o Max não deve operar no 1h. PESQUISA.md §41.
   # Os dados dela ficam em runtime/aprendiz-1h e o config_aprendiz_1h.yaml continua no projeto para pesquisa.
 
+  # "Max de treino" na TESTNET (dez/2026): as mesmas regras do Max com ordens de verdade e dinheiro de mentira.
+  # DESLIGADO por padrão (profile "testnet"). Para ligar, ponha no .env do servidor as chaves da testnet
+  # (TESTNET_API_KEY / TESTNET_API_SECRET) e COMPOSE_PROFILES=testnet, e rode o atualizar_servidor.bat. docs/TESTNET.md
+  max-testnet:
+    <<: *seguro
+    container_name: max-testnet
+    profiles: ["testnet"]
+    entrypoint: ["sh", "-c", "mkdir -p /app/runtime/max-testnet && cd /app/runtime/max-testnet && exec python -m bot --config /app/config_testnet.yaml live"]
+    environment:
+      - PAINEL_HOST=0.0.0.0
+      - BINANCE_API_KEY=${TESTNET_API_KEY:-}       # chaves SÓ da testnet (nunca as da conta real)
+      - BINANCE_API_SECRET=${TESTNET_API_SECRET:-}
+      - CONFIRMO_OPERAR_DINHEIRO_REAL=NAO
+      - HEALTHCHECK_URL=
+    ports: ["127.0.0.1:8774:8774"]
+    volumes: [./runtime:/app/runtime]
+    mem_limit: 512m
+
   # Aprendiz de CAPITULAÇÃO (nov/2026): compra no dia de pânico (queda de 10%+ com RSI < 25), vende em 3 dias.
   aprendiz-capitulacao:
     <<: *seguro

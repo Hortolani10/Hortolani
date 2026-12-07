@@ -1142,6 +1142,18 @@ def test_checklist_do_plano_na_auditoria():
     txt = "\n".join(plano_checklist({"btc_alta_dias": 3}, ops[:5], 2))
     assert "✅" not in txt and "(precisa 14)" in txt
 
+
+def test_max_de_treino_so_na_testnet_e_desligado_por_padrao():
+    import yaml
+    from bot.__main__ import load_config
+    c = load_config(str(ROOT / "config_testnet.yaml"))
+    assert c["testnet"] is True and c["instancia"] == "max-testnet" and c["telegram"]["comandos"] is False
+    assert not c["painel"].get("outros") and c["secretaria"]["enabled"] is False
+    assert c["symbols"] == load_config(str(ROOT / "config.yaml"))["symbols"]       # as mesmas regras e moedas do Max
+    sv = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))["services"]["max-testnet"]
+    env = " ".join(sv["environment"])
+    assert sv["profiles"] == ["testnet"] and "TESTNET_API_KEY" in env and "CONFIRMO_OPERAR_DINHEIRO_REAL=NAO" in env
+
 def test_config_capitulacao_so_paper_e_sem_tendencia():
     from bot.__main__ import load_config
     c = load_config(str(ROOT / "config_aprendiz_capitulacao.yaml"))
