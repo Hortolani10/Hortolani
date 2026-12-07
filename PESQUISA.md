@@ -960,6 +960,27 @@ Base do `PLANO_DINHEIRO_REAL.md`.
 1R é um pouco melhor no longo prazo, mas os vizinhos (0,75R e 1,25R) despencam: é pico, não platô — o oposto da trava em %,
 que é estável de 3% a 7%. Não adotado.
 
+## 41. Duda desligada; dividir as moedas do Max entre dois bots: não adotado (07/dez/2026)
+
+**Duda (1h) desligada.** Ao vivo: −128 em 30 dias; todos os setups testados negativos com confiança (reversão de RSI,
+padrão de suporte, pullback, divergência, rompimento). Simulação só com o que sobrou: −18% em 12 meses. Confirma a pesquisa
+original ("no 1h nada superou entradas aleatórias"): taxas (~0,2% ida e volta) comem movimentos de 1–2% e o gráfico curto é
+ruído. Dados guardados em runtime/aprendiz-1h.
+
+**Ideia do Vitor: um ajudante para o Max, cada um cuidando de 13 moedas.** Simulação (26 moedas, desde 2017):
+
+| Variante | Desde 2017 (queda) | 2017–2020 | 3 anos | 12 meses | 3 meses |
+|---|---|---|---|---|---|
+| **Max sozinho, 2 vagas, 1% (atual)** | **+51,8% (10,6%)** | −5,8% | **+30,7%** | **+2,9%** | **+3,6%** |
+| Max + ajudante (13 + 13 moedas, capital 50/50) | +21,4% (8,2%) | −6,2% | +16,5% | −0,8% | −0,5% |
+| 1 bot, 4 vagas, 0,5% (equivale a dividir) | +19,8% (7,8%) | −5,7% | +10,5% | −0,5% | −0,2% |
+| 1 bot, 3 vagas, 0,67% | +36,6% (8,8%) | −6,1% | +17,9% | +0,1% | +0,6% |
+| 1 bot, 4 vagas, 1% (mais risco) | +59,7% (12,0%) | −8,1% | +28,2% | −1,5% | −0,8% |
+
+Dividir piora em quase todos os períodos: cada metade fica com metade do dinheiro e espera sinais só das suas 13 moedas,
+enquanto o Max sozinho põe o capital inteiro nos 2 melhores sinais das 26. Para um programa, olhar 26 moedas leva segundos —
+não há "sobrecarga" a dividir. Não adotado.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
