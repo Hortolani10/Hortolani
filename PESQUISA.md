@@ -1007,6 +1007,25 @@ setup cuja retirada melhora os três períodos nos dois bots (e já tinha caído
 Lia: rompimento +0,09R e pullback livre +0,05R. Rafa e Bia sem operações: correto — o BTC está abaixo da média de 50 dias desde
 o fim de outubro, e a regra deles é ficar em USDT. O Nico continua com decisão marcada para 20/12.
 
+## 43. Brava (capitulação): prova dos 3 testes (07/dez/2026)
+
+26 moedas, 4h, desde 2017, risco 0,5% por operação, trava 3%, saída em 6 candles. Grade (retorno, operações, média R):
+
+| queda no candle \ RSI abaixo de | 15 | **20** | 25 | 30 |
+|---|---|---|---|---|
+| 4% | +9,2% (151, +0,12R) | +15,5% (424, +0,07R) | +5,2% | −3,6% |
+| **5%** | +8,5% (131, +0,13R) | **+17,3% (346, +0,10R) atual** | +6,9% | +8,5% |
+| 6% | +6,6% | +17,2% (264, +0,13R) | +8,9% | +10,5% |
+| 7% | +4,8% | +15,8% (213, +0,15R) | +9,8% | +11,7% |
+
+**Sensibilidade:** a coluna RSI 20 é um platô (+15,5% a +17,3% com queda de 4% a 7%); todos os vizinhos positivos.
+**Por ano:** positiva em 8 de 9 anos (2019: −0,04R); 2022 (o ano da grande queda) +0,10R em 74 operações.
+Acerto 85%, queda máxima 2,5%. **Bootstrap** (346 ops): queda p95 3,3%; resultado p5 +11,4%; 0% dos caminhos no prejuízo.
+
+Veredito: passa. Ganho pequeno por operação (+0,10R, trava de 3%), mas muito consistente e com queda mínima — e opera
+justamente quando o Max está parado (pânico com o BTC em queda). Candidata a complemento do Max no dinheiro real no futuro;
+por enquanto segue em paper juntando operações ao vivo (6 até agora).
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
