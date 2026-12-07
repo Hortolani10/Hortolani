@@ -19,7 +19,7 @@ from .learn import checar_desvio, ler_diario, registrar
 from .notify import ping_health
 from .shadow import ShadowRange
 from .sleeve import TrendSleeve
-from .strategy import Position, Signal, entry_features, entry_signal, lateral_signal, manage_position, motivo_stop, trava_preco
+from .strategy import Position, Signal, entry_features, entry_signal, lateral_signal, manage_position, motivo_stop, trava_preco, gatilho_preco
 
 log = logging.getLogger("bot")
 
@@ -167,7 +167,7 @@ class Trader:
                 return
             # Trava de lucro na hora (não espera o candle fechar): chegou ao gatilho -> stop sobe para garantir o lucro.
             lock = trava_preco(pos, self.cfg)
-            if (lock is not None and now_px >= pos.entry * (1 + float(self.cfg["risk"]["trava_gatilho"]))
+            if (lock is not None and now_px >= gatilho_preco(pos, self.cfg)
                     and lock > pos.stop * (1 + 1e-9)):
                 pos.stop = lock
                 log.info("STOP %s -> %.4f (trava de lucro)", sym, lock)
@@ -464,7 +464,7 @@ class Trader:
                     if r.get("exit_mode") == "alvo" and p.strategy != "lateral" else None)
             trava = trava_preco(p, self.cfg)                # trava de lucro: aparece no gráfico para conferir
             pos.append({"simbolo": s, "estrategia": p.strategy, "entrada": p.entry, "preco": px, "stop": p.stop, "alvo": alvo,
-                        "trava": trava, "trava_gatilho": (p.entry * (1 + float(r["trava_gatilho"])) if trava else None),
+                        "trava": trava, "trava_gatilho": gatilho_preco(p, self.cfg),
                         "trava_ativa": bool(trava and p.stop >= trava * (1 - 1e-9)),
                         "maxima": p.highest, "candles": p.bars,
                         "qtd": p.qty, "resultado_pct": px / p.entry - 1, "aberta": p.opened_at})

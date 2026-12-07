@@ -232,12 +232,27 @@ def motivo_stop(pos, cfg: dict, padrao: str = "stop") -> str:
 
 
 def trava_preco(pos, cfg: dict) -> float | None:
-    """Preço da trava de lucro (risk.trava_gatilho / trava_lucro), ou None se desligada ou setup lateral."""
+    """Preço da trava de lucro (risk.trava_gatilho / trava_lucro), ou None se desligada ou setup lateral.
+    Com risk.trava_r (opcional) a trava é medida em R (o risco inicial, que já vem do ATR de cada moeda)."""
     r = cfg.get("risk") or {}
+    if pos.strategy == "lateral":
+        return None
+    if r.get("trava_r"):
+        return pos.entry + float(r.get("trava_r_lucro", r["trava_r"])) * pos.initial_risk
     g = r.get("trava_gatilho")
-    if not g or pos.strategy == "lateral":
+    if not g:
         return None
     return pos.entry * (1 + float(r.get("trava_lucro", g)))
+
+
+def gatilho_preco(pos, cfg: dict) -> float | None:
+    """Preço que ativa a trava de lucro (None se a trava estiver desligada)."""
+    r = cfg.get("risk") or {}
+    if trava_preco(pos, cfg) is None:
+        return None
+    if r.get("trava_r"):
+        return pos.entry + float(r["trava_r"]) * pos.initial_risk
+    return pos.entry * (1 + float(r["trava_gatilho"]))
 
 
 def manage_position(pos: Position, candle: pd.Series, trend: str, cfg: dict) -> list[Action]:
@@ -278,7 +293,7 @@ def manage_position(pos: Position, candle: pd.Series, trend: str, cfg: dict) -> 
     # trava de lucro: ao chegar em +trava_gatilho, o stop sobe para garantir +trava_lucro e o resto segue no
     # stop móvel (teste nov/2026: melhor que só o stop móvel em 5 de 6 anos; ver PESQUISA.md)
     lock = trava_preco(pos, cfg)
-    if lock is not None and pos.highest >= pos.entry * (1 + float(r["trava_gatilho"])) and lock > pos.stop:
+    if lock is not None and pos.highest >= gatilho_preco(pos, cfg) and lock > pos.stop:
         if c < lock:                         # subiu até o gatilho e voltou abaixo da trava no mesmo candle
             actions.append(Action("sell", pos.qty, lock, "trava de lucro"))
             pos.qty = 0.0

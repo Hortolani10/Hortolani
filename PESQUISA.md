@@ -928,6 +928,38 @@ Com 26 moedas e 2 vagas, testado escolher pela nota em vez da ordem da lista (`s
 Nenhuma ganha de forma consistente: o Max é seletivo e raramente há mais sinais do que vagas. A ordem da lista (as mais líquidas
 primeiro) ganha do sorteio.
 
+## 40. Carteira completa do Max e trava por ATR (07/dez/2026)
+
+**Carteira (bot + cofre BTC/ETH, reequilíbrio mensal, 26 moedas, 05/2018–12/2026):**
+
+| Cofre | Retorno | Queda máx. | Anos |
+|---|---|---|---|
+| 0% | +51% | 9,6% | 2018 −1 · 2019 −2 · 2020 −2 · 2021 +14 · 2022 −2 · 2023 +8 · 2024 +20 · 2025 +5 · 2026 +3 |
+| 20% | +289% | 13,3% | … 2022 −8 … |
+| 30% | +505% | 17,8% | … 2022 −12 … |
+| **40% (atual)** | **+823%** | **22,1%** | 2018 −10 · 2019 +34 · 2020 +69 · 2021 +132 · 2022 −15 · 2023 +34 · 2024 +35 · 2025 +17 · 2026 +8 |
+| 50% | +1290% | 26,2% | … 2022 −18 … |
+| 100% | +8288% | 44,1% | … 2022 −32 … |
+
+A fração do cofre é um botão de risco contínuo (sem pico): mais cofre, mais retorno e mais queda. Bootstrap da carteira com 40%
+(blocos de 20 dias, 5000 caminhos): queda máxima mediana 22,6%, **percentil 95 33,9%**, percentil 99 39,5%; num ano qualquer,
+percentil 5 = −7,0%, mediana +27,8%, 10% de chance de fechar no prejuízo. Pior janela de 12 meses do histórico: −22%.
+Base do `PLANO_DINHEIRO_REAL.md`.
+
+**Trava medida em R (risco inicial, que vem do ATR de cada moeda)** — `risk.trava_r`, desligado:
+
+| Max | Desde 2017 | 2017–2020 | 3 anos | 12 meses | 3 meses |
+|---|---|---|---|---|---|
+| **Trava 5% (atual)** | **+51,8%** | −5,8% | +32,1% | +2,9% | +3,6% |
+| 0,75R | +43,2% | −4,5% | +23,5% | +1,4% | +2,1% |
+| 1,0R | +58,8% | −5,8% | +34,8% | +2,8% | +3,5% |
+| 1,25R | +28,5% | −7,8% | +25,1% | +4,7% | +5,4% |
+| 1,5R | +11,6% | −6,6% | +15,3% | +3,4% | +4,1% |
+| 2,0R | +11,2% | −5,5% | +21,3% | +5,6% | +6,4% |
+
+1R é um pouco melhor no longo prazo, mas os vizinhos (0,75R e 1,25R) despencam: é pico, não platô — o oposto da trava em %,
+que é estável de 3% a 7%. Não adotado.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
