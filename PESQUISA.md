@@ -981,6 +981,32 @@ Dividir piora em quase todos os períodos: cada metade fica com metade do dinhei
 enquanto o Max sozinho põe o capital inteiro nos 2 melhores sinais das 26. Para um programa, olhar 26 moedas leva segundos —
 não há "sobrecarga" a dividir. Não adotado.
 
+## 42. Padrão de suporte desligado também na Lia e no Nico (07/dez/2026)
+
+Pente-fino nos aprendizes que ficaram (simulação com dados reais; "sem X" = tira só aquele setup):
+
+| Lia 4h | Histórico | 12 meses | 3 meses |
+|---|---|---|---|
+| atual | +114,9% | −14,9% | −27,0% |
+| sem rompimento | +87,1% | −16,3% | −24,7% |
+| sem reversão de RSI | +129,6% | −26,6% | −21,6% |
+| **sem padrão de suporte (ADOTADO)** | **+136,7%** | **−6,8%** | **−20,1%** |
+| sem pullback livre | +65,6% | −18,4% | −23,7% |
+
+| Nico 2h | Histórico | 12 meses | 3 meses |
+|---|---|---|---|
+| atual | −79,9% | −27,8% | −27,7% |
+| sem velão de volume | −86,3% | −25,4% | −25,4% |
+| sem rompimento | −84,8% | −31,4% | −22,2% |
+| sem reversão de RSI | −70,0% | −28,5% | −27,9% |
+| **sem padrão de suporte (ADOTADO)** | **−60,8%** | **−26,3%** | **−25,0%** |
+| sem pullback livre | −73,1% | −27,4% | −22,5% |
+
+Por setup no histórico: padrão de suporte −0,06R (1509 ops, Lia) e −0,16R (686 ops, Nico); ao vivo −0,47R e −0,31R. É o único
+setup cuja retirada melhora os três períodos nos dois bots (e já tinha caído na Duda, §35). Os melhores setups no histórico da
+Lia: rompimento +0,09R e pullback livre +0,05R. Rafa e Bia sem operações: correto — o BTC está abaixo da média de 50 dias desde
+o fim de outubro, e a regra deles é ficar em USDT. O Nico continua com decisão marcada para 20/12.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra

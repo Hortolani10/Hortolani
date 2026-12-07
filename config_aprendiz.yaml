@@ -33,7 +33,7 @@ exploracao:
   setups:                   # ordem de prioridade quando mais de um aparece no mesmo candle
     - rompimento            # fechou acima da máxima de 20 candles com volume forte
     - reversao_rsi          # RSI saiu da sobrevenda com candle de alta
-    - padrao_suporte        # engolfo de alta ou martelo perto do suporte
+    # padrao_suporte DESLIGADO (07/12/2026): −0,06R em 1509 ops na simulação e −0,47R ao vivo; sem ele melhora em todos os períodos (PESQUISA §42)
     # divergencia DESLIGADA (nov/2026): a pior no histórico de 6 anos e na prática (−1,03R, acerto 7%)
     - pullback_livre        # pullback na EMA21 sem exigir tendência/BTC
   filtro_btc: [rompimento]  # 03/12/2026: rompimento só com o BTC fora de queda (PESQUISA §33)
