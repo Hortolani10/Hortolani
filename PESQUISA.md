@@ -879,6 +879,55 @@ Confirmação com o histórico completo (cada moeda desde que entrou na Binance,
 
 26 ganhou nos cinco recortes; na queda de 2018 perdeu menos que 16. Aprendizes ficam com 16 (na Lia, 26 piorou 3 anos e 12 meses); Rafa e Bia fixadas nas 16 em que o método foi testado.
 
+## 38. Max: prova dos 3 testes de robustez (07/dez/2026)
+
+Inspirado num vídeo sobre validação de robôs (walk-forward, sensibilidade e bootstrap). 30 simulações do Max (26 moedas,
+desde 2017): trava de lucro {sem, 3–7%} × stop móvel {2–4 ATR}. Gráfico: `docs/prova_max.png`.
+
+**1. Sensibilidade (platô ou pico?)** — retorno desde 2017 (%):
+
+| trava \ ATR | 2,0 | 2,5 | 3,0 | 3,5 | 4,0 |
+|---|---|---|---|---|---|
+| sem | 1 | 8 | 16 | 40 | 75 |
+| 3% | 33 | 61 | 57 | 49 | 56 |
+| 4% | 34 | 66 | 55 | 58 | 59 |
+| **5%** | 35 | 62 | **52 (atual)** | 53 | 48 |
+| 6% | 37 | 53 | 56 | 48 | 43 |
+| 7% | 45 | 42 | 53 | 49 | 56 |
+
+A regra atual está no meio de um **platô**: os 9 vizinhos são positivos (média +55,8%, mínimo +47,6%); qualquer trava de 3–7% com
+stop de 2,5–4 ATR dá +42% a +66%, com queda máxima de 10–12%. O "sem trava, 4 ATR" (+75%) é um **pico isolado** (vizinhos +40% e
++56%, queda 13,3%): não adotar.
+
+**2. Walk-forward** (escolhe a melhor regra nos 3 anos anteriores e testa no ano seguinte, nunca visto):
+re-otimizar todo ano deu +26,3% encadeado em 2021–26 (5 de 6 anos positivos), contra **+58,5% da regra fixa atual**. O otimizador
+corre atrás do pico ("sem trava, 4 ATR") e perde fora da amostra. Conclusão: **manter a regra fixa do platô e não re-otimizar**
+— a revisão mensal só informa, nunca troca sozinha (já é assim).
+
+**3. Bootstrap em blocos** (742 operações, blocos de 5, 5000 caminhos): queda máxima do backtest 10,3%; mediana 8,7%;
+**percentil 95: 15,2%**; pior caminho 31%. Resultado final: percentil 5 = +11,9%; só 1% dos caminhos termina no prejuízo.
+Para dinheiro real, dimensionar pela queda de **~15%** (não 10%) e aceitar que um cenário de 25–30% é raro mas possível.
+(Só a parte de operações; o cofre de BTC/ETH tem a sua própria oscilação.)
+
+**Veredito:** o Max passa. A vantagem não depende de um número exato, sobrevive fora da amostra e é positiva em 99% dos caminhos
+embaralhados.
+
+## 39. Ranking das moedas: não adotado (07/dez/2026)
+
+Com 26 moedas e 2 vagas, testado escolher pela nota em vez da ordem da lista (`strategy.ranking`, desligado):
+
+| Max | Desde 2017 | 2017–2020 | 3 anos | 12 meses | 3 meses |
+|---|---|---|---|---|---|
+| **Ordem da lista (atual)** | **+51,8%** | −5,8% | +32,1% | **+2,9%** | **+3,6%** |
+| Sorteio (controle) | +41,8% | −5,9% | +24,6% | +2,3% | +3,0% |
+| Força 30 dias | +49,6% | −6,1% | +31,5% | +2,3% | +3,0% |
+| Força 90 dias | +55,9% | −5,8% | +29,9% | +2,5% | +3,2% |
+| Volume | +47,6% | −5,8% | +28,8% | +2,8% | +3,5% |
+| Compressão | +45,1% | −5,9% | +33,2% | +2,4% | +3,1% |
+
+Nenhuma ganha de forma consistente: o Max é seletivo e raramente há mais sinais do que vagas. A ordem da lista (as mais líquidas
+primeiro) ganha do sorteio.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
