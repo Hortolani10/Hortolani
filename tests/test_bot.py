@@ -1111,6 +1111,21 @@ def test_freio_panico_poupa_a_capitulacao(cfg):
     freio = exploracao._freio_panico(df, "rompimento", cfg)
     assert not freio[70] and freio[50]                               # os outros setups param no tombo
 
+
+def test_ranking_forca_poe_quem_mais_subiu_na_frente(cfg):
+    import numpy as np
+    import pandas as pd
+    from bot import ranking
+    h = 4 * 3_600_000
+    n = 400
+    ts = [i * h for i in range(n)]
+    sobe = pd.DataFrame({"close_ts": ts, "close": np.linspace(100, 200, n)})
+    parada = pd.DataFrame({"close_ts": ts, "close": [100.0] * n})
+    assert ranking.nota(sobe, cfg).sum() == 0                     # sem ranking: tudo empatado (ordem da lista)
+    cfg["strategy"]["ranking"] = "forca30"
+    a, b = ranking.nota(sobe, cfg), ranking.nota(parada, cfg)
+    assert a[-1] > b[-1] and np.isneginf(a[0])                    # sem histórico suficiente vai para o fim da fila
+
 def test_config_capitulacao_so_paper_e_sem_tendencia():
     from bot.__main__ import load_config
     c = load_config(str(ROOT / "config_aprendiz_capitulacao.yaml"))

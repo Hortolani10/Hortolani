@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from . import exploracao, regime
+from . import exploracao, ranking, regime
 from .risk import RiskGuard, position_size
 from .strategy import (Position, entry_features, entry_signal, lateral_prefilter, lateral_signal,
                        manage_position, prefilter)
@@ -102,10 +102,21 @@ def run(data: dict[str, pd.DataFrame], cfg: dict, initial: float = 1000.0, start
     def equity(prices: dict[str, float]) -> float:
         return cash + sum(p.qty * prices.get(s, p.entry) for s, p in positions.items())
 
+    rank_on = bool(cfg["strategy"].get("ranking"))
+    notas = {s: ranking.nota(df, cfg) for s, df in data.items()} if rank_on else {}
+
+    def ordem(ts: int) -> list:
+        if not rank_on:
+            return list(data.items())
+        def chave(item):
+            i = idx[item[0]].get(ts)
+            return -notas[item[0]][i] if i is not None else 0.0
+        return sorted(data.items(), key=chave)
+
     last_px: dict[str, float] = {}
     for ts in timeline:
         now = _ts(ts)
-        for sym, df in data.items():
+        for sym, df in ordem(ts):
             i = idx[sym].get(ts)
             if i is None:
                 continue

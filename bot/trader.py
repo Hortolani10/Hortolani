@@ -8,7 +8,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import exploracao, regime
+from . import exploracao, ranking, regime
 from . import mensagens
 from .padroes import NOMES as PAD_NOMES
 from .data import attach_btc_trend, prepare
@@ -331,8 +331,11 @@ class Trader:
                 self.state["termometro"] = termo
         except Exception:
             log.exception("erro calculando o termômetro do mercado")
-        # 5) análise de cada par no candle fechado
-        for sym, (df, d_raw) in prontos.items():
+        # 5) análise de cada par no candle fechado (com ranking: a moeda de nota maior pega a vaga primeiro)
+        fila = list(prontos.items())
+        if self.cfg["strategy"].get("ranking"):
+            fila.sort(key=lambda kv: -float(ranking.nota(kv[1][0], self.cfg)[-1]) if len(kv[1][0]) else 0.0)
+        for sym, (df, d_raw) in fila:
             try:
                 self._update_radar(sym, df)
                 self._cache_chart(sym, df, d_raw)
