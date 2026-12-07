@@ -1126,6 +1126,22 @@ def test_ranking_forca_poe_quem_mais_subiu_na_frente(cfg):
     a, b = ranking.nota(sobe, cfg), ranking.nota(parada, cfg)
     assert a[-1] > b[-1] and np.isneginf(a[0])                    # sem histórico suficiente vai para o fim da fila
 
+
+def test_checklist_do_plano_na_auditoria():
+    import pandas as pd
+    from bot.painel import plano_checklist
+    from bot.trader import dias_em_alta
+    h = 4 * 3_600_000
+    df = pd.DataFrame({"close_ts": [i * h for i in range(120)], "trend": ["BAIXA"] * 30 + ["ALTA"] * 90})
+    assert dias_em_alta(df) == 15.0                                  # 90 candles de 4h
+    df.loc[119, "trend"] = "LATERAL"
+    assert dias_em_alta(df) == 0.0
+    ops = [{"bot": "principal", "fechada": "2026-12-10T00:00:00+00:00"}] * 20 + [{"bot": "aprendiz-4h", "fechada": "2026-12-10"}]
+    txt = "\n".join(plano_checklist({"btc_alta_dias": 15.0}, ops, 0))
+    assert txt.count("✅") == 3 and "20 operações" in txt
+    txt = "\n".join(plano_checklist({"btc_alta_dias": 3}, ops[:5], 2))
+    assert "✅" not in txt and "(precisa 14)" in txt
+
 def test_config_capitulacao_so_paper_e_sem_tendencia():
     from bot.__main__ import load_config
     c = load_config(str(ROOT / "config_aprendiz_capitulacao.yaml"))

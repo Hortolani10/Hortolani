@@ -24,6 +24,19 @@ from .strategy import Position, Signal, entry_features, entry_signal, lateral_si
 log = logging.getLogger("bot")
 
 
+def dias_em_alta(df) -> float:
+    """Há quantos dias (seguidos, até o último candle) a tendência do diário está em ALTA."""
+    t = df["trend"].astype(str).to_numpy()
+    n = 0
+    while n < len(t) and t[len(t) - 1 - n] == "ALTA":
+        n += 1
+    if n == 0:
+        return 0.0
+    ts = df["close_ts"].to_numpy()
+    barra = float(ts[-1] - ts[-2]) if len(ts) > 1 else 0.0
+    return round((float(ts[-1] - ts[len(t) - n]) + barra) / 86_400_000, 1)
+
+
 class Trader:
     def __init__(self, cfg: dict, broker, state: dict, state_path: str = "state.json", tg=None, painel=None):
         self.cfg, self.broker, self.state = cfg, broker, state
@@ -310,6 +323,7 @@ class Trader:
         if self.cfg["strategy"].get("btc_filter"):
             try:
                 btc = prepare(self.broker.candles("BTC/USDT", tf_e), self.broker.candles("BTC/USDT", tf_t), self.cfg)
+                self.state["btc_alta_dias"] = dias_em_alta(btc)
             except Exception:
                 log.exception("erro buscando BTC para o filtro de mercado")
                 return
@@ -477,7 +491,7 @@ class Trader:
             "posicoes": pos, "radar": self.state.get("radar") or {}, "precos": precos, "var24": var24, "equity_hist": hist,
             "alarme": (self.state.get("alarme_desvio") or {}).get("alarme", False),
             "timeframes": self.cfg["timeframes"], "lateral_ligada": bool((self.cfg.get("lateral") or {}).get("enabled")),
-            "termometro": self._termo_info(),
+            "termometro": self._termo_info(), "btc_alta_dias": self.state.get("btc_alta_dias"),
             "inicial": self._inicial(), "aprendiz": bool(exploracao.ativos(self.cfg)),
             "dias": dias, "intradia": [p for p in hist if p[0] >= now_s - 86_400][::3],
             "desempenho": self._desempenho(),

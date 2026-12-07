@@ -90,7 +90,7 @@ def sala_bot(nome: str, d: dict | None, erro: str | None = None) -> dict:
     return {"id": nome, "online": True, "nome": d.get("nome"), "tf": (d.get("timeframes") or {}).get("entry"),
             "aprendiz": bool(d.get("aprendiz")), "real": d.get("real"), "pausado": d.get("pausado"), "alarme": d.get("alarme"),
             "carteira": cart, "inicial": d.get("inicial"), "cofre": d.get("cofre"), "cofre_moedas": d.get("cofre_moedas") or {},
-            "termometro": d.get("termometro"), "precos": {k: v for k, v in (d.get("precos") or {}).items() if k.startswith("BTC/")},
+            "termometro": d.get("termometro"), "btc_alta_dias": d.get("btc_alta_dias"), "precos": {k: v for k, v in (d.get("precos") or {}).items() if k.startswith("BTC/")},
             "var24": {k: v for k, v in (d.get("var24") or {}).items() if k.startswith("BTC/")},
             "posicoes": [{k: p.get(k) for k in ("simbolo", "estrategia", "entrada", "preco", "stop", "resultado_pct", "aberta", "alvo",
                                                  "trava", "trava_gatilho", "trava_ativa", "maxima", "candles")}
@@ -240,7 +240,23 @@ def auditar(sala: dict, ops: list[dict], agora: datetime | None = None) -> dict:
     return {"achados": achados, "ok": ok, "tabela": linhas}
 
 
-def relatorio_texto(sala: dict, ops: list[dict], pedido: str = "", agora: datetime | None = None, anterior: list[str] | None = None) -> str:
+PLANO_DESDE = "2026-12-06"          # operações do Max contadas para o plano do dinheiro real
+
+
+def plano_checklist(pr: dict, ops: list[dict], dias_vermelho: int | None) -> list[str]:
+    """Os critérios automáticos do PLANO_DINHEIRO_REAL.md (a decisão continua sendo do Vitor)."""
+    dias = pr.get("btc_alta_dias")
+    n = sum(1 for o in ops if o.get("bot") == "principal" and str(o.get("fechada") or "") >= PLANO_DESDE)
+    ok = lambda c: "✅" if c else "⬜"
+    return ["## Caminho para o dinheiro real (PLANO_DINHEIRO_REAL.md)",
+            f"- {ok(dias is not None and dias >= 14)} BTC em alta no diário há {_n(dias, 0) if dias is not None else '—'} dias (precisa 14)",
+            f"- {ok(n >= 20)} Max: {n} operações em paper desde {PLANO_DESDE[8:10]}/{PLANO_DESDE[5:7]} (precisa 20)",
+            f"- {ok(dias_vermelho == 0)} Dias com 🔴 nos últimos 30: {dias_vermelho if dias_vermelho is not None else '—'} (precisa 0)",
+            "- ⬜ Testnet 2 semanas · ⬜ chave sem saque e com IP · ⬜ valor e decisão do Vitor (manuais)", ""]
+
+
+def relatorio_texto(sala: dict, ops: list[dict], pedido: str = "", agora: datetime | None = None, anterior: list[str] | None = None,
+                    dias_vermelho: int | None = None) -> str:
     """Relatório de fechamento da Nina: compacto, completo e fácil de o Claude analisar (Markdown)."""
     agora = agora or datetime.now(BR)
     bots = sala.get("bots") or []
@@ -277,6 +293,7 @@ def relatorio_texto(sala: dict, ops: list[dict], pedido: str = "", agora: dateti
         L.append(f"| {b['id']}{' (fict.)' if b.get('aprendiz') else ''} | {_n(b.get('carteira'))} | {_n(b.get('var_hoje'), 2, True)} | {_n(b.get('var_7d'), 2, True)} | "
                  f"{b.get('ops', 0)} ({b.get('hoje_ops', 0)}) | {_n((b.get('acerto') or 0) * 100, 0) + '%' if b.get('acerto') is not None else '—'} | "
                  f"{_n(b.get('media_r'), 2, True)} | {len(b.get('posicoes') or [])} |")
+    L += [""] + plano_checklist(pr, ops, dias_vermelho)[:-1]
     L += ["", "## Regras em uso (conferir se a atualização entrou)"]
     for b in on:
         rg = {k: v for k, v in (b.get("regras") or {}).items() if v not in (None, False, [], "")}
@@ -490,7 +507,21 @@ class Painel:
     def relatorio(self, pedido: str = "") -> str:
         sala = json.loads(self.sala())
         ops = json.loads(self.historico()).get("operacoes") or []
-        return relatorio_texto(sala, ops, pedido, anterior=self._achados_anteriores())
+        return relatorio_texto(sala, ops, pedido, anterior=self._achados_anteriores(), dias_vermelho=self._dias_vermelho())
+
+    def _dias_vermelho(self, pasta: Path = Path("relatorios"), dias: int = 30) -> int | None:
+        """Quantos fechamentos dos últimos `dias` tiveram algum 🔴 (None se ainda não há fechamentos)."""
+        corte = f"{datetime.now(BR) - timedelta(days=dias):%Y-%m-%d}"
+        arqs = [x for x in pasta.glob("*.json") if x.stem >= corte] if pasta.exists() else []
+        if not arqs:
+            return None
+        n = 0
+        for x in arqs:
+            try:
+                n += bool(json.loads(x.read_text(encoding="utf-8")).get("vermelho"))
+            except (OSError, ValueError):
+                pass
+        return n
 
     def _achados_anteriores(self, pasta: Path = Path("relatorios")) -> list[str] | None:
         hoje = f"{datetime.now(BR):%Y-%m-%d}"

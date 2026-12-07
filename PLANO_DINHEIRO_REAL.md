@@ -40,6 +40,8 @@ futuro: boa parte veio das altas de 2019–2021 e 2023–24.
 
 ## 3. Critérios para ligar (todos precisam estar ✅)
 
+Os critérios 1 e 2 aparecem todo dia na auditoria da Nina (seção "Caminho para o dinheiro real").
+
 1. **Mercado:** BTC em ALTA no diário há pelo menos 14 dias seguidos (o Max e o cofre só operam nessa condição; ligar
    antes é só pagar para esperar).
 2. **Bot ao vivo coerente com a simulação:** pelo menos 20 operações do Max em paper desde 06/12/2026 e nenhuma 🔴 na
