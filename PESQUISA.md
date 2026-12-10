@@ -1026,6 +1026,22 @@ Veredito: passa. Ganho pequeno por operação (+0,10R, trava de 3%), mas muito c
 justamente quando o Max está parado (pânico com o BTC em queda). Candidata a complemento do Max no dinheiro real no futuro;
 por enquanto segue em paper juntando operações ao vivo (6 até agora).
 
+## 44. Regra lateral desligada na Lia e no Nico (10/dez/2026)
+
+Motivo: auditoria de 09/12 apontou a lateral do Nico negativa com confiança (−0,50R ± 0,29 em 31 ops ao vivo).
+Teste com e sem lateral (o Nico herda a config da Lia):
+
+| Bot | Versão | Histórico | 12m | 3m | 1m |
+|---|---|---|---|---|---|
+| Lia (4h) | com lateral | +137,5% | −6,3% | −20,7% | −12,4% |
+| Lia (4h) | **sem lateral** | **+150,0%** | **−4,3%** | **−19,2%** | **−11,3%** |
+| Nico (2h) | com lateral | −66,4% | −26,3% | −20,4% | −7,4% |
+| Nico (2h) | **sem lateral** | −68,7% | **−19,9%** | **−17,7%** | **−4,3%** |
+
+As operações laterais têm média negativa em todas as janelas (Lia −0,03R a −0,40R; Nico −0,12R a −0,54R).
+Veredito: desligada nos dois. Lia melhora em todos os períodos; Nico em 3 de 4 (histórico −2 p.p., dentro do ruído).
+O Max mantém a lateral (8 ops ao vivo; decidir com 15). O futuro do Nico continua para ~20/12.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra

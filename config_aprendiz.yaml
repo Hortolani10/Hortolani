@@ -61,7 +61,7 @@ termometro:
   enabled: false            # não reduz o risco, mas a nota é gravada em cada operação
 
 lateral:
-  enabled: true
+  enabled: false            # desligada 10/dez/2026 (Lia e Nico, que herda): perde em todos os períodos. PESQUISA §44
 
 trend_sleeve:
   enabled: false            # sem cofre: este bot existe só para operar e aprender
