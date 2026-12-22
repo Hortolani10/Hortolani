@@ -136,7 +136,7 @@ painel:
     aprendiz-rotacao: http://aprendiz-rotacao:8769
     aprendiz-rompimento: http://aprendiz-rompimento:8770
     aprendiz-capitulacao: http://aprendiz-capitulacao:8771
-    aprendiz-2h: http://aprendiz-2h:8772           # observação (28/11/2026): voltam para dar movimento, só fictício
+    # aprendiz-2h (Nico) desligado em 22/12/2026 (PESQUISA.md §46)
     # aprendiz-1h (Duda) desligado em 07/12/2026 (PESQUISA.md §41)
 
 # Estratégias em OBSERVAÇÃO: o bot registra no diário o que teria acontecido, sem operar.

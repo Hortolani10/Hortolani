@@ -1061,6 +1061,25 @@ no zero a zero (lucro líquido +2,50): com lucro bruto pequeno, qualquer taxa vi
 Nico: segue perdendo em todos os períodos com qualquer trava e está sem operar desde 13/12 (o filtro do BTC bloqueia
 todos os setups dele enquanto o BTC está em baixa).
 
+## 46. Nico desligado; setups da Lia mantidos (22/dez/2026)
+
+**Nico (aprendiz-2h) desligado.** Perde em todos os períodos com qualquer ajuste testado (sem lateral, trava 2/3/4%:
+histórico −57%, 12m −20%, 3m −27%), ao vivo −0,39R em 175 ops, e estava parado desde 13/12 (filtro do BTC). Cumpriu o
+papel: confirmou que o 2h não tem vantagem. Dados em runtime/aprendiz-2h; config continua no projeto.
+
+**Lia: tirar algum setup?** Ao vivo (30 dias) o rompimento está em −0,71R (13 ops) e o pullback_livre em −0,11R (24 ops).
+
+| Versão | Histórico | 3 anos | 12m | 3m | 1m |
+|---|---|---|---|---|---|
+| **atual** | **+149,4%** | **+17,5%** | **−5,6%** | −21,0% | +1,5% |
+| sem pullback_livre | +110,4% | +13,7% | −8,2% | −15,5% | +3,6% |
+| sem rompimento | +125,2% | +5,4% | −6,2% | −14,5% | +1,5% |
+| pullback com filtro BTC | +132,2% | +17,0% | −11,4% | −18,6% | +3,6% |
+| filtro BTC em todos | +119,5% | +2,5% | −13,5% | −20,6% | 0 ops |
+
+Veredito: a versão atual é a melhor no histórico, em 3 anos e em 12 meses. As alternativas só ganham nos últimos 3 meses
+(mercado em queda), o que é pico de curto prazo, não platô. Mantida.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
