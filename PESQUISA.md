@@ -1042,6 +1042,25 @@ As operações laterais têm média negativa em todas as janelas (Lia −0,03R a
 Veredito: desligada nos dois. Lia melhora em todos os períodos; Nico em 3 de 4 (histórico −2 p.p., dentro do ruído).
 O Max mantém a lateral (8 ops ao vivo; decidir com 15). O futuro do Nico continua para ~20/12.
 
+## 45. Taxas da Lia e trava de lucro: mantida em 2% (22/dez/2026)
+
+Motivo: auditoria de 21/12 apontou que as taxas comeram 56% do lucro bruto da Lia em 7 dias. Hipótese: uma trava maior
+deixaria cada ganho maior e diluiria a taxa. Teste com trava (gatilho = lucro) de 2%, 3% e 4%:
+
+| Bot | Trava | Histórico | 12m | 3m | 1m |
+|---|---|---|---|---|---|
+| Lia (4h) | **2% (atual)** | **+149,4%** | **−5,6%** | **−21,0%** | **+1,5%** |
+| Lia (4h) | 3% | +111,9% | −31,6% | −24,1% | −2,5% |
+| Lia (4h) | 4% | +118,9% | −33,3% | −28,6% | −3,8% |
+| Nico (2h) | **2% (atual)** | **−57,1%** | **−19,9%** | **−27,3%** | 0 ops |
+| Nico (2h) | 3% | −68,9% | −23,4% | −31,1% | 0 ops |
+| Nico (2h) | 4% | −82,6% | −29,5% | −33,5% | 0 ops |
+
+Veredito: 2% é melhor em todos os períodos nos dois bots (confirma a seção 26). O alerta de taxas veio de uma semana quase
+no zero a zero (lucro líquido +2,50): com lucro bruto pequeno, qualquer taxa vira uma fatia grande. Nada a mudar.
+Nico: segue perdendo em todos os períodos com qualquer trava e está sem operar desde 13/12 (o filtro do BTC bloqueia
+todos os setups dele enquanto o BTC está em baixa).
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
