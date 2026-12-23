@@ -5,6 +5,7 @@ Os valores vêm do bot; o texto é escapado para o Telegram não interpretar nad
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
 from datetime import datetime, timezone
 from html import escape
 
@@ -72,6 +73,29 @@ def _duracao(aberta: str) -> str:
     return f"{h / 24:.1f} dias".replace(".", ",")
 
 
+def _pct(v: float) -> str:
+    return num(v * 100, 1).rstrip("0").rstrip(",")
+
+
+def _trava(cfg: dict, setup: str, entrada: float, stop: float) -> list[str]:
+    """Linha da trava de lucro no cartão de compra. Usa as mesmas contas do bot (strategy.trava_preco/gatilho_preco),
+    então mostra certo tanto a trava em % (risk.trava_gatilho/trava_lucro) quanto a trava em R (risk.trava_r)."""
+    from .strategy import gatilho_preco, trava_preco
+    pos = SimpleNamespace(strategy=setup, entry=entrada, initial_risk=entrada - stop)
+    lock, gat = trava_preco(pos, cfg), gatilho_preco(pos, cfg)
+    if lock is None or gat is None or entrada <= 0:
+        return []
+    g, t = gat / entrada - 1, lock / entrada - 1
+    r = cfg.get("risk") or {}
+    if r.get("trava_r"):
+        gr, tr = float(r["trava_r"]), float(r.get("trava_r_lucro", r["trava_r"]))
+        txt = (f"🔒 Trava: em +{num(gr, 1).rstrip('0').rstrip(',')}R (+{_pct(g)}%) o stop sobe para "
+               f"+{num(tr, 1).rstrip('0').rstrip(',')}R (+{_pct(t)}%)")
+    else:
+        txt = f"🔒 Trava: em +{_pct(g)}% o stop sobe para +{_pct(t)}%"
+    return [txt + f" (<code>{num(lock)}</code>)"]
+
+
 def compra(cfg: dict, simbolo: str, setup: str, entrada: float, stop: float, qtd: float,
            alvo: float | None, padroes: list[str]) -> str:
     moeda = escape(simbolo.split("/")[0])
@@ -90,10 +114,7 @@ def compra(cfg: dict, simbolo: str, setup: str, entrada: float, stop: float, qtd
         linhas.append(f"🎯 Alvo <code>{num(alvo)}</code>  ({sinal((alvo / entrada - 1) * 100, 1)}%)")
     elif r.get("exit_mode") == "trailing":
         linhas.append(f"🎯 Saída: stop móvel ({num(float(r.get('trailing_atr', 3)), 1).rstrip('0').rstrip(',')} ATR), sobe junto")
-    if r.get("trava_gatilho") and setup != "lateral":
-        g, t = float(r["trava_gatilho"]), float(r.get("trava_lucro", r["trava_gatilho"]))
-        linhas.append(f"🔒 Trava: em +{num(g * 100, 1).rstrip('0').rstrip(',')}% o stop sobe para +{num(t * 100, 1).rstrip('0').rstrip(',')}% "
-                      f"(<code>{num(entrada * (1 + t))}</code>)")
+    linhas += _trava(cfg, setup, entrada, stop)
     linhas.append(f"⚖️ Risco {num(risco, 2)} USDT · posição {num(qtd * entrada, 2)} USDT")
     if padroes:
         linhas.append("📐 " + escape(" · ".join(CURTO.get(p, p) for p in padroes)))

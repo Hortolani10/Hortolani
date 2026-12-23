@@ -502,7 +502,7 @@ class Trader:
         """As regras que este bot está usando agora (o relatório da Nina mostra, para conferir o servidor)."""
         r, lat, ex = self.cfg.get("risk") or {}, self.cfg.get("lateral") or {}, self.cfg.get("exploracao") or {}
         return {"tf": (self.cfg.get("timeframes") or {}).get("entry"), "saida": r.get("exit_mode"), "alvo_r": r.get("target_r"),
-                "stop_movel_atr": r.get("trailing_atr"), "trava": r.get("trava_gatilho"), "stop_min_pct": r.get("stop_min_pct"),
+                "stop_movel_atr": r.get("trailing_atr"), "trava": r.get("trava_gatilho"), "trava_r": r.get("trava_r"), "stop_min_pct": r.get("stop_min_pct"),
                 "max_candles": r.get("max_bars"), "risco": r.get("risk_per_trade"), "max_posicoes": r.get("max_open_positions"),
                 "lateral": bool(lat.get("enabled")) and lat.get("risk_scale", 1.0), "setups": exploracao.ativos(self.cfg) or None,
                 "moedas": len(self.cfg.get("symbols") or []), "termometro": bool((self.cfg.get("termometro") or {}).get("enabled"))}

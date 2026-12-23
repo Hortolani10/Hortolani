@@ -966,6 +966,23 @@ def test_cartoes_do_telegram():
     assert "&lt;" in m.compra(cfg, "<X>/USDT", "rompimento", 1, 0.9, 1, None, [])     # nada vira HTML sem querer
 
 
+def test_cartao_mostra_trava_em_pct_e_em_r():
+    from bot import mensagens as m
+    # trava em %: em +5% o stop sobe para +5% -> preço 105
+    pct = {"risk": {"exit_mode": "trailing", "trava_gatilho": 0.05, "trava_lucro": 0.05}}
+    c = m.compra(pct, "BTC/USDT", "tendencia", 100, 96, 1, None, [])
+    assert "em +5% o stop sobe para +5%" in c and "<code>105,00</code>" in c
+    # trava em R (risco 4): em +1,5R (=+6%) o stop sobe para +1R (=+4%) -> preço 104; o % do trava_gatilho é ignorado
+    em_r = {"risk": {"exit_mode": "trailing", "trava_gatilho": 0.05, "trava_r": 1.5, "trava_r_lucro": 1.0}}
+    c = m.compra(em_r, "BTC/USDT", "tendencia", 100, 96, 1, None, [])
+    assert "em +1,5R (+6%) o stop sobe para +1R (+4%)" in c and "<code>104,00</code>" in c and "+5%" not in c
+    # trava em R sem trava_gatilho também aparece; lateral e trava desligada não mostram nada
+    so_r = {"risk": {"exit_mode": "trailing", "trava_r": 2.0}}
+    assert "em +2R (+8%) o stop sobe para +2R (+8%)" in m.compra(so_r, "BTC/USDT", "tendencia", 100, 96, 1, None, [])
+    assert "Trava" not in m.compra(em_r, "BTC/USDT", "lateral", 100, 96, 1, None, [])
+    assert "Trava" not in m.compra({"risk": {"exit_mode": "trailing"}}, "BTC/USDT", "tendencia", 100, 96, 1, None, [])
+
+
 def test_compra_e_fechamento_mandam_um_cartao_cada(synth, cfg, tmp_path, monkeypatch):
     from bot.demo import resample
     from bot.notify import Telegram
