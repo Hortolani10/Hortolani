@@ -1080,6 +1080,26 @@ papel: confirmou que o 2h não tem vantagem. Dados em runtime/aprendiz-2h; confi
 Veredito: a versão atual é a melhor no histórico, em 3 anos e em 12 meses. As alternativas só ganham nos últimos 3 meses
 (mercado em queda), o que é pico de curto prazo, não platô. Mantida.
 
+## 47. Max + Brava na mesma carteira (25/dez/2026)
+
+Pergunta: a Brava complementa a carteira do Max (cofre 40%) no futuro dinheiro real? Período: mai/2018 a dez/2026.
+
+| Carteira | Total | Por ano | Queda máx. | Pior 12m | 2022 | Bootstrap queda p95 | Ano no prejuízo |
+|---|---|---|---|---|---|---|---|
+| Max + cofre | +823% | +29,5% | 22,1% | −22,0% | −14,8% | 33,9% | 11% |
+| 20% separado para a Brava (risco 0,5%) | +525% | +23,7% | 17,6% | −17,6% | −11,3% | — | — |
+| 20% parado em USDT (controle) | +506% | +23,3% | 18,0% | −17,9% | −12,0% | — | — |
+| Brava no dinheiro livre (risco 0,5%) | +972% | +31,7% | 20,6% | −20,6% | −11,8% | 32,1% | 9% |
+| Brava no dinheiro livre (risco 1%) | +1120% | +33,7% | 19,3% | −19,3% | −8,9% | 31,1% | 8% |
+
+Correlação diária com a carteira: −0,02. Nos 100 piores dias da carteira a Brava fica em ~0%: não compensa as quedas, só não piora.
+
+Veredito: **separar dinheiro para ela não vale** (quase igual a deixar parado). **Usar o dinheiro livre do Max é promissor.** Limites:
+- a soma supõe que sempre há dinheiro livre; a disputa de caixa entre Max, cofre e Brava NÃO foi simulada (resultado otimista);
+- com ~100 USDT, risco de 0,5% e stop de ~10% dão ordens de ~5 USDT, perto do mínimo da corretora;
+- ao vivo são só 6 operações (+0,02R).
+Nada muda nos bots. Antes de adotar: simular as duas dividindo o mesmo caixa e juntar mais operações ao vivo.
+
 ## Conclusões honestas
 
 - A estratégia **ganha em mercado de alta e perde pouco em mercado de baixa**; ela não lucra
