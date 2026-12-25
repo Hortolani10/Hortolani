@@ -1398,3 +1398,20 @@ def test_motivo_da_saida_pelo_stop():
     assert motivo_stop(mk(110.0), c) == "stop móvel (no lucro)"
     assert motivo_stop(mk(97.0), c) == "stop"
     assert motivo_stop(mk(97.0), {"risk": {}}, "stop (gap)") == "stop (gap)"
+
+
+def test_ops_de_hoje_saem_da_conta_depois_de_24h_sem_operacao_nova(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from datetime import datetime, timedelta, timezone
+    from bot import learn, trader
+    t0 = datetime(2026, 12, 24, 12, tzinfo=timezone.utc)
+    arq = tmp_path / "diario.jsonl"
+    arq.write_text(json.dumps({"origem": "x", "fechada": t0.isoformat(), "pnl": 1.0, "r": 0.5}) + "\n")
+    monkeypatch.setattr(learn, "DIARIO", arq)
+    bot = SimpleNamespace(origem="x")
+    monkeypatch.setattr(trader, "utcnow", lambda: t0 + timedelta(hours=1))
+    assert trader.Trader._desempenho(bot)["hoje_ops"] == 1
+    monkeypatch.setattr(trader, "utcnow", lambda: t0 + timedelta(hours=30))      # o diário não mudou, mas o dia passou
+    d = trader.Trader._desempenho(bot)
+    assert d["hoje_ops"] == 0 and d["hoje_pnl"] == 0 and d["ops"] == 1

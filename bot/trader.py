@@ -528,14 +528,16 @@ class Trader:
         return float((self.cfg.get("paper") or {}).get("initial_balance") or 0) or self.equity()
 
     def _desempenho(self) -> dict:
-        """Resultado das operações FECHADAS deste bot (lido do diário, refeito só quando ele muda)."""
+        """Resultado das operações FECHADAS deste bot (lido do diário; refeito quando ele muda ou a cada 5 min,
+        porque "hoje" é uma janela de 24 h que anda mesmo sem operação nova)."""
         from .learn import DIARIO
         try:
             mt = DIARIO.stat().st_mtime
         except OSError:
             return {"ops": 0}
+        chave = (mt, int(utcnow().timestamp() // 300))
         cache = getattr(self, "_desemp_cache", None)
-        if cache and cache[0] == mt:
+        if cache and cache[0] == chave:
             return cache[1]
         ops, cofre_pnl = [], 0.0
         for linha in DIARIO.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -576,7 +578,7 @@ class Trader:
                "por_setup": {k: soma(v) for k, v in por_setup.items()},
                "por_padrao": {k: soma(v) for k, v in por_padrao.items()},
                "por_fase": {k: soma(v) for k, v in por_fase.items()}}
-        self._desemp_cache = (mt, out)
+        self._desemp_cache = (chave, out)
         return out
 
     def _termo_info(self) -> dict | None:
